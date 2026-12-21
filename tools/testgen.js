@@ -58,6 +58,13 @@ const check = {
   windp: p => 0.6125 * Math.PI * (p.D / 2) ** 2 * p.v ** 3 * p.cp / 1000,
   battrun: p => p.E * p.dod * p.eff / p.L,
   vrise: p => (p.P / 0.23) * (p.L * p.r / 500) / 2.3,
+  mva2ka: p => p.M / p.V / r3,
+  epr: p => p.Re * p.I,
+  rodres: p => p.rho * (Math.log(p.L * 8) - Math.log(p.d) - 1) / (2 * 3.141592653589793 * p.L),
+  thd: p => Math.hypot(p.a5, p.a7, p.a11) / p.I1 * 100,
+  hres: p => Math.sqrt(1000 * p.Ssc / p.Qk),
+  triplen: p => p.I3 * 3,
+  arct: p => p.E1 / p.t1 * p.t2,
   genspeed: p => p.ask === 'n' ? 6000 / p.p : p.p * p.n / 120,
 };
 let bad = 0, n = 0;

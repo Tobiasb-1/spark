@@ -340,3 +340,44 @@
       steps: ['I = ' + f(P * 1000, 4) + ' ÷ 230 = ' + f(I) + ' A', 'Line + neutral resistance = 2 × ' + L + ' × ' + c[1] + ' ÷ 1000 = ' + f(Rl, 4) + ' Ω', 'Rise = ' + f(I) + ' × ' + f(Rl, 4) + ' = ' + f(dV) + ' V', '= ' + f(dV) + ' ÷ 230 × 100 = ' + f(pc) + ' %'], p: { P: P, L: L, r: c[1] } };
   });
 })(SPARK);
+(function (S) {
+  var f = S.fmt, R = S.R;
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  /* ----- Module 10 (shown as Module 9): HV design and power quality ----- */
+  g('mva2ka', 'm10t1', 'Fault level in MVA to kA', function () {
+    var V = R.pick([6.6, 11, 33, 66, 132]), M = V <= 11 ? R.step(100, 350, 10) : V === 33 ? R.step(300, 1000, 50) : R.step(1000, 5000, 100), I = M / (Math.sqrt(3) * V);
+    return { q: 'A ' + f(V) + ' kV busbar has a three-phase fault level of ' + f(M, 4) + ' MVA. What is the fault current?', a: I, unit: 'kA',
+      steps: ['I = MVA ÷ (√3 × kV) = ' + f(M, 4) + ' ÷ (1.732 × ' + f(V) + ')', '= ' + f(M, 4) + ' ÷ ' + f(Math.sqrt(3) * V, 4), '= ' + f(I) + ' kA'], p: { V: V, M: M } };
+  });
+  g('epr', 'm10t2', 'Earth potential rise', function () {
+    var I = R.step(200, 3000, 50), Re = R.step(0.1, 2, 0.05), E = I * Re;
+    return { q: 'An HV earth fault drives ' + f(I, 4) + ' A into the ground through a substation earth of ' + f(Re) + ' Ω. What is the earth potential rise?', a: E, unit: 'V',
+      steps: ['EPR = I_E × R_E = ' + f(I, 4) + ' × ' + f(Re), '= ' + f(E) + ' V', E > 430 ? 'Above 430 V: a telecoms "hot site", and HV and LV earths would usually be segregated' : 'At or below 430 V: the earths may be combinable, if the DNO\u2019s touch voltage check allows'], p: { I: I, Re: Re } };
+  });
+  g('rodres', 'm10t2', 'Earth rod resistance', function () {
+    var rho = R.pick([20, 30, 50, 80, 100, 150, 200, 300, 500]), L = R.pick([1.2, 2.4, 3.6, 4.8, 6]), d = R.pick([0.0127, 0.016, 0.019]), k = Math.log(8 * L / d) - 1, Rr = rho / (2 * Math.PI * L) * k;
+    return { q: 'An earth rod ' + f(L) + ' m long and ' + f(d * 1000) + ' mm in diameter is driven into soil of ' + rho + ' Ωm. Estimate its resistance using R = ρ ÷ (2πL) × (ln(8L ÷ d) − 1).', a: Rr, unit: 'Ω',
+      steps: ['8L ÷ d = 8 × ' + f(L) + ' ÷ ' + d + ' = ' + f(8 * L / d, 4), 'ln(' + f(8 * L / d, 4) + ') − 1 = ' + f(k, 4), 'ρ ÷ (2πL) = ' + rho + ' ÷ ' + f(2 * Math.PI * L, 4) + ' = ' + f(rho / (2 * Math.PI * L), 4), 'R = ' + f(rho / (2 * Math.PI * L), 4) + ' × ' + f(k, 4) + ' = ' + f(Rr) + ' Ω'], p: { rho: rho, L: L, d: d } };
+  });
+  g('thd', 'm10t3', 'Current THD', function () {
+    var I1 = R.step(20, 400, 5), h5 = R.step(0.1, 0.4, 0.01), h7 = R.step(0.05, 0.25, 0.01), h11 = R.step(0.02, 0.1, 0.01);
+    var a5 = +(I1 * h5).toFixed(1), a7 = +(I1 * h7).toFixed(1), a11 = +(I1 * h11).toFixed(1), rss = Math.sqrt(a5 * a5 + a7 * a7 + a11 * a11), T = 100 * rss / I1;
+    return { q: 'A drive draws ' + f(I1, 4) + ' A at 50 Hz, plus ' + a5 + ' A at the 5th, ' + a7 + ' A at the 7th and ' + a11 + ' A at the 11th harmonic. What is the current THD?', a: T, unit: '%',
+      steps: ['√(' + a5 + '² + ' + a7 + '² + ' + a11 + '²) = ' + f(rss, 4) + ' A', 'THD = ' + f(rss, 4) + ' ÷ ' + f(I1, 4) + ' × 100 = ' + f(T) + ' %'], p: { I1: I1, a5: a5, a7: a7, a11: a11 } };
+  });
+  g('hres', 'm10t3', 'Capacitor resonance', function () {
+    var Ssc = R.step(5, 60, 1), Qk = R.step(100, 1200, 50), h = Math.sqrt(Ssc / (Qk / 1000));
+    return { q: 'A ' + Qk + ' kvar power factor correction bank is connected where the fault level is ' + Ssc + ' MVA. At what harmonic order does it resonate (h ≈ √(S_sc ÷ Q_c))?', a: h, unit: '',
+      steps: ['Q_c = ' + Qk + ' kvar = ' + f(Qk / 1000) + ' Mvar', 'h = √(' + Ssc + ' ÷ ' + f(Qk / 1000) + ') = √' + f(Ssc / (Qk / 1000), 4), '= ' + f(h), Math.abs(h - Math.round(h)) < 0.4 && [5, 7, 11, 13].indexOf(Math.round(h)) >= 0 ? 'Dangerously close to a characteristic harmonic: use a detuned bank' : 'Check it is well away from the 5th, 7th, 11th and 13th'], p: { Ssc: Ssc, Qk: Qk } };
+  });
+  g('triplen', 'm10t3', 'Neutral current from triplen harmonics', function () {
+    var I3 = R.step(2, 60, 0.5), In = 3 * I3;
+    return { q: 'Each phase of a balanced three-phase supply to an office of LED lighting and PCs carries ' + f(I3) + ' A of 3rd harmonic current. What 3rd harmonic current flows in the neutral?', a: In, unit: 'A',
+      steps: ['3rd harmonics from the three phases are in phase, so they add', 'I_N = 3 × ' + f(I3) + ' = ' + f(In) + ' A'], p: { I3: I3 } };
+  });
+  g('arct', 'm10t4', 'Arc flash: effect of trip time', function () {
+    var E1 = R.step(2, 40, 0.5), t1 = R.step(0.2, 1.5, 0.05), t2 = R.step(0.02, 0.15, 0.01), E2 = E1 * t2 / t1;
+    return { q: 'An arc flash study gives ' + f(E1) + ' cal/cm² with a clearance time of ' + f(t1) + ' s. Faster protection cuts the clearance time to ' + f(t2) + ' s. Estimate the new incident energy (assume energy is proportional to arcing time).', a: E2, unit: 'cal/cm²',
+      steps: ['E₂ = E₁ × (t₂ ÷ t₁) = ' + f(E1) + ' × (' + f(t2) + ' ÷ ' + f(t1) + ')', '= ' + f(E2) + ' cal/cm²', E2 > 1.2 ? 'Still above 1.2 cal/cm², so arc-rated PPE is still needed' : 'Below 1.2 cal/cm²: below the burn threshold at this distance'], p: { E1: E1, t1: t1, t2: t2 } };
+  });
+})(SPARK);
