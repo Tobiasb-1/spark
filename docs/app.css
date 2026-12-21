@@ -96,3 +96,6 @@ select{font:16px inherit;padding:10px;border-radius:10px;border:2px solid var(--
 label.chk{display:flex;gap:10px;align-items:center;min-height:44px}
 label.chk input{width:22px;height:22px}
 @media (prefers-reduced-motion:no-preference){.opt,.btn{transition:background .15s,border-color .15s}}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.search{width:100%;box-sizing:border-box;font:16px/1.4 inherit;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;margin:8px 0 14px}
+.search:focus{outline:none;border-color:var(--co)}

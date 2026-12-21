@@ -2,7 +2,7 @@
    All content is rendered with textContent / createElement. No innerHTML is used anywhere. */
 'use strict';
 var SPARK = (function () {
-  var S = { modules: [], topics: [], gens: Object.create(null), genList: [] };
+  var S = { modules: [], topics: [], gens: Object.create(null), genList: [], terms: [], scenarios: [], prompts: [] };
 
   S.addModule = function (m) { S.modules.push(m); };
   S.addTopic = function (t) {
@@ -10,6 +10,9 @@ var SPARK = (function () {
     t.cards = (t.cards || []).map(function (c, i) { return { id: t.id + ':c' + i, f: c[0], b: c[1], topic: t.id }; });
     S.topics.push(t);
   };
+  S.addTerms = function (list) { list.forEach(function (x) { S.terms.push({ term: x[0], def: x[1], topic: x[2] }); }); };
+  S.addScenario = function (sc) { sc.steps.forEach(function (st, i) { st.id = sc.id + ':s' + i; st.topic = sc.topic; }); S.scenarios.push(sc); };
+  S.addPrompts = function (list) { list.forEach(function (p) { S.prompts.push(p); }); };
   S.addGen = function (id, g) { g.id = id; S.gens[id] = g; S.genList.push(g); };
   /* Find the lesson section that best covers a quiz question, by shared words and numbers.
      Used to link from quiz feedback back to the right part of the lesson. */
@@ -107,7 +110,7 @@ var SPARK = (function () {
   /* ---------- storage (this phone only) ---------- */
   var KEY = 'spark.v1';
   var GAPS = [0, 1, 3, 7, 16, 35]; // spaced-repetition gaps in days
-  function blank() { return { v: 1, read: {}, part: {}, best: {}, srs: {}, gen: {}, flags: [], days: [], quizzes: 0, exams: [] }; }
+  function blank() { return { v: 1, read: {}, part: {}, best: {}, srs: {}, gen: {}, flags: [], days: [], quizzes: 0, exams: [], scen: {} }; }
   /* Rebuild progress data field by field, keeping only the expected shapes.
      Used for both saved data and imported backups, so a damaged or hostile file
      can never break a screen or add unexpected properties. */
@@ -130,6 +133,7 @@ var SPARK = (function () {
     c.flags = (Array.isArray(d.flags) ? d.flags : []).filter(isObj).slice(0, 500).map(function (f) { return { where: str(f.where, 200), note: str(f.note, 2000), at: str(f.at, 30) }; });
     c.days = (Array.isArray(d.days) ? d.days : []).filter(function (x) { return typeof x === 'string' && DAY.test(x); }).slice(-400);
     c.quizzes = Math.max(0, num(d.quizzes) | 0);
+    c.scen = map(d.scen, function (v) { return Math.max(0, Math.min(1, num(v))); });
     c.exams = (Array.isArray(d.exams) ? d.exams : []).filter(isObj).slice(-50).map(function (e) { return { d: str(e.d, 10), r: Math.max(0, num(e.r) | 0), n: Math.max(1, num(e.n) | 0) }; });
     return c;
   };

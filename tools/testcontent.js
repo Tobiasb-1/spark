@@ -17,6 +17,15 @@ for (const t of S.topics) {
   const all = JSON.stringify(t);
   if (/\*\*[^*]*$/.test(all.replace(/\*\*[^*]+\*\*/g, ''))) err(t.id + ' stray **');
 }
+
+// study tools: glossary, scenarios, interview prompts
+const seenTerms = new Set();
+for (const x of S.terms) { if (!x.term || !x.def) err('empty term'); if (seenTerms.has(x.term.toLowerCase())) err('duplicate term ' + x.term); seenTerms.add(x.term.toLowerCase()); if (!S.topic(x.topic)) err('term ' + x.term + ' links to missing topic ' + x.topic); }
+for (const sc of S.scenarios) { if (!S.topic(sc.topic)) err('scenario ' + sc.id + ' bad topic'); if (!sc.situation || !sc.steps.length) err('scenario ' + sc.id + ' empty');
+  for (const q of sc.steps) { if (!Array.isArray(q.o) || q.o.length < 3) err(sc.id + ' few options'); if (!(q.a >= 0 && q.a < q.o.length)) err(sc.id + ' bad answer index: ' + q.q); if (!q.why) err(sc.id + ' no explanation'); if (new Set(q.o).size !== q.o.length) err(sc.id + ' duplicate options'); } }
+if (new Set(S.scenarios.map(s => s.id)).size !== S.scenarios.length) err('duplicate scenario ids');
+for (const p of S.prompts) { if (!p.q || !Array.isArray(p.pts) || p.pts.length < 2) err('prompt needs points: ' + p.q); if (!S.topic(p.topic)) err('prompt bad topic: ' + p.q); }
+console.log(S.terms.length, 'glossary terms,', S.scenarios.length, 'scenarios,', S.prompts.length, 'interview prompts');
 // answer position spread (avoid always "b")
 const pos = [0, 0, 0, 0, 0]; S.topics.forEach(t => t.quiz.forEach(q => pos[q.a]++));
 console.log('answer positions (shuffled at runtime anyway):', pos.join(' '));

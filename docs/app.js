@@ -143,6 +143,12 @@
         link(S.data.part[nt.id] ? 'Carry on reading' : 'Start this topic', '#/topic/' + nt.id + '/' + (S.data.part[nt.id] || 0))]
         : [el('h2', { text: 'Every topic read!' }), el('p', { text: 'Keep it fresh with Review and Exam.' })]);
     var dueCard = due ? el('a', { cls: 'item', href: '#/review' }, el('span', { cls: 'badge', text: String(due) }), el('div', null, el('div', { cls: 't', text: 'Cards to review today' }), el('div', { cls: 's', text: 'A few minutes keeps it in your head' })), el('span', { cls: 'go', text: '›' })) : null;
+    function tool(icon, t, sub, href) { return el('a', { cls: 'item', href: href }, el('span', { cls: 'badge', text: icon }), el('div', null, el('div', { cls: 't', text: t }), el('div', { cls: 's', text: sub })), el('span', { cls: 'go', text: '›' })); }
+    var toolsBox = el('section', { cls: 'mod' }, el('h2', { text: 'Study tools' }),
+      tool('ƒ', 'Formula sheet', 'Every formula on one page', '#/formulas'),
+      tool('A', 'Glossary', 'Terms and abbreviations explained', '#/glossary'),
+      tool('?', 'Scenarios', 'Real problems, one decision at a time', '#/scenarios'),
+      tool('🎤', 'Interview practice', 'Talk-through and rapid-fire questions', '#/interview'));
     var mods = S.modules.map(function (m) {
       var ts = topicsOf(m.id);
       return el('section', { cls: 'mod' }, el('h2', { text: (m.n === 0 ? 'Module 0' : 'Module ' + m.n) + ': ' + m.title }), el('p', { cls: 'small mute', text: m.blurb }),
@@ -155,7 +161,7 @@
         })));
     });
     var soon = el('p', { cls: 'small mute', text: 'New topics and questions are added from time to time. The app updates itself when they arrive.' });
-    show(hero, dueCard, mods, soon);
+    show(hero, dueCard, toolsBox, mods, soon);
   }
 
   function topicView(id, part) {
@@ -383,6 +389,122 @@
     step();
   }
 
+  /* ---------- STUDY TOOLS: formula sheet, glossary, scenarios, interview ---------- */
+  // lower case, no underscores or spaces, so 'zs' finds Z_s and 'tn c s' finds TN-C-S
+  function squash(x) { return String(x).toLowerCase().replace(/[_\s-]+/g, ''); }
+  function searchBox(placeholder, onInput) {
+    var inp = el('input', { type: 'search', placeholder: placeholder, 'aria-label': placeholder, autocomplete: 'off', cls: 'search' });
+    inp.addEventListener('input', function () { onInput(squash(inp.value)); });
+    return inp;
+  }
+  function backLink() { return el('a', { href: '#/learn', cls: 'small', text: '‹ Learn' }); }
+  function formulas() {
+    var all = [];
+    S.topics.forEach(function (t) {
+      t.sections.forEach(function (sec, i) { sec.b.forEach(function (b) { if (b && b.f && /[=≈]/.test(b.f)) all.push({ b: b, t: t, i: i, sec: sec, txt: squash(b.f + ' ' + JSON.stringify(b.where || '') + ' ' + (b.note || '') + ' ' + t.title + ' ' + sec.t) }); }); });
+    });
+    var list = el('div');
+    function render(qs) {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      var lastMod = null, n = 0;
+      all.forEach(function (x) {
+        if (qs && x.txt.indexOf(qs) < 0) return;
+        n++;
+        if (x.t.mod !== lastMod) { lastMod = x.t.mod; var m = S.module(x.t.mod); list.appendChild(el('h2', { text: 'Module ' + m.n + ': ' + m.title })); }
+        list.appendChild(el('div', null, block(x.b), el('p', { cls: 'small' }, el('a', { href: '#/topic/' + x.t.id + '/' + x.i, text: x.t.title + ' › ' + x.sec.t }))));
+      });
+      if (!n) list.appendChild(el('p', { cls: 'mute', text: 'No formulas match that search.' }));
+    }
+    render('');
+    show(backLink(), el('h1', { text: 'Formula sheet' }), el('p', { cls: 'mute', text: 'Every formula in Spark, with a link to the lesson it comes from.' }), searchBox('Search formulas, e.g. fault, Zs, power', render), list);
+  }
+  function glossary() {
+    var terms = S.terms.slice().sort(function (a, b) { return a.term.toLowerCase() < b.term.toLowerCase() ? -1 : 1; });
+    var list = el('div');
+    function render(qs) {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      var shown = terms.filter(function (x) { return !qs || squash(x.term + ' ' + x.def).indexOf(qs) >= 0; });
+      shown.forEach(function (x) {
+        var t = S.topic(x.topic);
+        list.appendChild(el('div', { cls: 'card' }, el('div', { cls: 'q', text: x.term }), rich('p', x.def), t ? el('p', { cls: 'small' }, el('a', { href: '#/topic/' + t.id + '/0', text: 'Lesson: ' + t.title + ' ›' })) : null));
+      });
+      if (!shown.length) list.appendChild(el('p', { cls: 'mute', text: 'No terms match that search.' }));
+    }
+    render('');
+    show(backLink(), el('h1', { text: 'Glossary' }), el('p', { cls: 'mute', text: S.terms.length + ' terms and abbreviations in plain English.' }), searchBox('Search, e.g. PEN, Zs, RoCoF', render), list);
+  }
+  function scenarios() {
+    var items = S.scenarios.map(function (sc) {
+      var best = S.data.scen[sc.id];
+      return el('a', { cls: 'item', href: '#/scenario/' + sc.id }, el('span', { cls: 'badge' + (best === 1 ? ' done' : ''), text: best === 1 ? '✓' : '?' }),
+        el('div', null, el('div', { cls: 't', text: sc.title }), el('div', { cls: 's', text: best != null ? 'Best ' + pct(best) : sc.steps.length + ' decisions' })), el('span', { cls: 'go', text: '›' }));
+    });
+    show(backLink(), el('h1', { text: 'Scenarios' }), el('p', { cls: 'mute', text: 'Real situations, one decision at a time. This is how interviewers and site problems test you.' }), el('div', null, items));
+  }
+  function scenarioRun(id) {
+    var sc = S.scenarios.find(function (x) { return x.id === id; }); if (!sc) return go('#/scenarios');
+    var i = 0, right = 0;
+    var sit = el('div', { cls: 'card' }, el('div', { cls: 'lab small mute', text: 'The situation' }), rich('p', sc.situation));
+    function step() {
+      if (i >= sc.steps.length) {
+        var sc1 = right / sc.steps.length;
+        if (S.data.scen[sc.id] == null || sc1 > S.data.scen[sc.id]) S.data.scen[sc.id] = sc1;
+        S.save(); activity();
+        return show(el('a', { href: '#/scenarios', cls: 'small', text: '‹ Scenarios' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: sc.title }), el('h1', { text: right + ' of ' + sc.steps.length + ' good decisions' }), meter(sc1)),
+          el('div', { cls: 'grid2' }, btn('Try again', function () { scenarioRun(id); }), link('More scenarios', '#/scenarios', 'alt')));
+      }
+      var box = el('div', { cls: 'card' }, el('div', { cls: 'lab small mute', text: 'Decision ' + (i + 1) + ' of ' + sc.steps.length }));
+      var nb = btn(i + 1 < sc.steps.length ? 'Next ›' : 'See how you did', function () { i++; step(); }, 'wide hidden');
+      mcq(box, sc.steps[i], function (ok) { if (ok) right++; nb.classList.remove('hidden'); });
+      box.appendChild(nb);
+      show(el('a', { href: '#/scenarios', cls: 'small', text: '‹ Scenarios' }), el('h1', { text: sc.title }), sit, box);
+    }
+    step();
+  }
+  function interview() {
+    show(backLink(), el('h1', { text: 'Interview practice' }), el('p', { cls: 'mute', text: 'Two ways to practise for a technical interview.' }),
+      el('div', { cls: 'card' }, el('h3', { text: 'Talk-through questions' }), el('p', { cls: 'small', text: 'You get an open question like an interviewer would ask. Say your answer out loud (or in your head), then compare it with the key points and mark yourself honestly.' }), link('Start (8 questions)', '#/interview/talk', 'wide')),
+      el('div', { cls: 'card' }, el('h3', { text: 'Rapid fire' }), el('p', { cls: 'small', text: '15 questions from every module, 40 seconds each. Answer fast, like a technical screening call.' }), link('Start rapid fire', '#/interview/rapid', 'wide')));
+  }
+  function talkRun() {
+    var set = S.shuffle(S.prompts).slice(0, 8), i = 0, score = 0;
+    function step() {
+      if (i >= set.length) return show(el('a', { href: '#/interview', cls: 'small', text: '‹ Interview practice' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: 'Talk-through result' }), el('h1', { text: Math.round(score * 10) / 10 + ' out of ' + set.length }), meter(score / set.length),
+        el('p', { text: 'Questions you found hard are worth reading up on, then come back and try again.' })), btn('Another round', talkRun, 'wide'));
+      var p = set[i], t = S.topic(p.topic);
+      var box = el('div', { cls: 'card' }, el('div', { cls: 'lab small mute', text: 'Question ' + (i + 1) + ' of ' + set.length }), rich('div', p.q, { cls: 'q' }), el('p', { cls: 'small mute', text: 'Answer out loud first. Aim for 1 to 2 minutes.' }));
+      var pts = el('div', { cls: 'fb good hidden' }, el('div', { cls: 'v', text: 'Key points' }), el('ul', null, p.pts.map(function (x) { return rich('li', x); })), t ? el('p', { cls: 'small' }, el('a', { href: '#/topic/' + t.id + '/0', text: 'Lesson: ' + t.title + ' ›' })) : null);
+      var rate = el('div', { cls: 'grid3 hidden' }, [['Got it', 1], ['Partly', 0.5], ['Missed it', 0]].map(function (r) { return btn(r[0], function () { score += r[1]; i++; step(); }, r[1] === 1 ? '' : 'alt'); }));
+      var reveal = btn('Show key points', function () { reveal.classList.add('hidden'); pts.classList.remove('hidden'); rate.classList.remove('hidden'); }, 'wide');
+      box.appendChild(reveal); box.appendChild(pts); box.appendChild(rate);
+      show(el('a', { href: '#/interview', cls: 'small', text: '‹ Interview practice' }), box);
+    }
+    step();
+  }
+  function rapidRun() {
+    var pool = []; S.topics.forEach(function (t) { pool = pool.concat(t.quiz || []); });
+    var set = S.shuffle(pool).slice(0, 15), i = 0, right = 0, tick = null;
+    cleanup = function () { clearInterval(tick); };
+    function step() {
+      clearInterval(tick);
+      if (i >= set.length) { cleanup = null; return show(el('a', { href: '#/interview', cls: 'small', text: '‹ Interview practice' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: 'Rapid fire result' }), el('h1', { text: right + ' / ' + set.length }), meter(right / set.length)), btn('Go again', rapidRun, 'wide')); }
+      var q = set[i], left = 40, answered = false;
+      var timer = el('span', { cls: 'timer', text: '0:40' });
+      var box = el('div', { cls: 'card' });
+      var nb = btn(i + 1 < set.length ? 'Next ›' : 'See my score', function () { i++; step(); }, 'wide hidden');
+      mcq(box, q, function (ok) { answered = true; clearInterval(tick); if (ok) right++; S.srsAnswer(q.id, ok); nb.classList.remove('hidden'); });
+      box.appendChild(nb);
+      tick = setInterval(function () {
+        left--; timer.textContent = '0:' + String(Math.max(0, left)).padStart(2, '0');
+        if (left <= 0 && !answered) { clearInterval(tick); answered = true; box.querySelectorAll('.opt').forEach(function (o) { o.disabled = true; }); box.insertBefore(el('div', { cls: 'fb bad' }, el('div', { cls: 'v', text: 'Time\u2019s up' }), rich('p', '**Answer:** ' + q.o[q.a])), nb); nb.classList.remove('hidden'); }
+      }, 1000);
+      var c = cleanup; cleanup = null;
+      show(el('div', { cls: 'spread' }, el('a', { href: '#/interview', cls: 'small', text: '‹ Stop' }), el('span', { cls: 'pill', text: (i + 1) + ' / ' + set.length }), timer), box);
+      cleanup = c;
+    }
+    step();
+  }
+
   /* ---------- SETTINGS ---------- */
   function settings() {
     var d = S.data, msg = el('p', { cls: 'small', id: 'restore-msg' });
@@ -425,7 +547,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.4.0';
+  var APPVER = '0.5.0';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';
@@ -437,6 +559,11 @@
       case 'exam': return exam();
       case 'review': return review();
       case 'settings': return settings();
+      case 'formulas': return formulas();
+      case 'glossary': return glossary();
+      case 'scenarios': return scenarios();
+      case 'scenario': return scenarioRun(parts[1]);
+      case 'interview': return parts[1] === 'talk' ? talkRun() : parts[1] === 'rapid' ? rapidRun() : interview();
       default: return learn();
     }
   }
