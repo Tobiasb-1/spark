@@ -42,6 +42,16 @@ const check = {
   zsmax: p => 218.5 / p.Ia,
   zscalc: p => p.ze + p.m * p.L * 0.0012,
   faultcurrent: p => 230 / p.zs,
+  ik3: p => 1.1 * p.U / (r3 * p.Z) / 1000,
+  kappa: p => (1.02 + 0.98 * Math.exp(-3 / p.xr)) * Math.sqrt(2) * p.Ik,
+  llfault: p => p.I3 * 0.8660254037844386,
+  slg: p => 3 / p.s,
+  ctsec: p => p.I / (p.pri / p.sec),
+  idmt: p => p.tms * p.k / (p.M ** p.a - 1),
+  tms: p => p.need * (p.M ** 0.02 - 1) / 0.14,
+  zone1: p => p.L * p.z * p.pc,
+  zseen: p => p.dist,
+  g98: p => p.three ? p.P * 1000 / (r3 * 400) : p.P * 1000 / 230,
   genspeed: p => p.ask === 'n' ? 6000 / p.p : p.p * p.n / 120,
 };
 let bad = 0, n = 0;

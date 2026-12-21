@@ -147,7 +147,7 @@
             el('span', { cls: 'go', text: '›' }));
         })));
     });
-    var soon = el('p', { cls: 'small mute', text: 'More modules (faults, protection, the modern grid and safety) are being added. The app updates itself when they arrive.' });
+    var soon = el('p', { cls: 'small mute', text: 'New topics and questions are added from time to time. The app updates itself when they arrive.' });
     show(hero, dueCard, mods, soon);
   }
 
@@ -417,7 +417,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.1.0';
+  var APPVER = '0.2.0';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';

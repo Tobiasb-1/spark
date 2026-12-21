@@ -244,3 +244,60 @@
     return { q: 'A circuit has an earth fault loop impedance of ' + f(zs) + ' Ω on a 230 V supply. What earth fault current flows?', a: I, unit: 'A', steps: ['I_f = U₀ ÷ Z_s', '= 230 ÷ ' + f(zs) + ' = ' + f(I) + ' A'], p: { zs: zs } };
   });
 })(SPARK);
+/* ----- Modules 5 and 6 ----- */
+(function (S) {
+  var f = S.fmt, R = S.R, R3 = Math.sqrt(3);
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  g('ik3', 'm5t1', 'Three-phase fault current (IEC 60909)', function () {
+    var hv = R.chance(0.3), U = hv ? R.pick([11000, 33000]) : 400, c = 1.1, Z = hv ? R.step(0.3, 6, 0.05) : R.step(0.004, 0.08, 0.001), I = c * U / (R3 * Z) / 1000;
+    return { q: 'The total impedance from the source to a fault on a ' + (hv ? f(U / 1000) + ' kV' : '400 V') + ' system is ' + f(Z) + ' Ω per phase. Using c = 1.1, what is the initial three-phase fault current, in kA?', a: I, unit: 'kA',
+      steps: ['I″k = c × U_n ÷ (√3 × Z_k)', '= 1.1 × ' + U + ' ÷ (1.732 × ' + f(Z) + ')', '= ' + f(c * U, 5) + ' ÷ ' + f(R3 * Z) + ' = ' + f(I * 1000, 4) + ' A = ' + f(I) + ' kA'], p: { U: U, Z: Z } };
+  });
+  g('kappa', 'm5t1', 'Peak short-circuit current', function () {
+    var Ik = R.step(5, 60, 0.5), xr = R.pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]), k = 1.02 + 0.98 * Math.exp(-3 / xr), ip = k * Math.SQRT2 * Ik;
+    return { q: 'At a switchboard I″k = ' + f(Ik) + ' kA and X/R = ' + xr + '. Using κ = 1.02 + 0.98 e^(−3R/X), what is the peak current i_p, in kA?', a: ip, unit: 'kA',
+      steps: ['R/X = 1 ÷ ' + xr + ' = ' + f(1 / xr) + '; e^(−3 × ' + f(1 / xr) + ') = ' + f(Math.exp(-3 / xr)), 'κ = 1.02 + 0.98 × ' + f(Math.exp(-3 / xr)) + ' = ' + f(k), 'i_p = κ × √2 × I″k = ' + f(k) + ' × 1.414 × ' + f(Ik) + ' = ' + f(ip) + ' kA'], p: { Ik: Ik, xr: xr } };
+  });
+  g('llfault', 'm5t1', 'Line-to-line fault current', function () {
+    var I3 = R.step(2, 50, 0.5), Ill = I3 * R3 / 2;
+    return { q: 'The three-phase fault current at a point is ' + f(I3) + ' kA. Assuming Z₂ = Z₁, roughly what is the line-to-line fault current there, in kA?', a: Ill, unit: 'kA', steps: ['I_LL = (√3 ÷ 2) × I_3ph', '= 0.866 × ' + f(I3) + ' = ' + f(Ill) + ' kA'], p: { I3: I3 } };
+  });
+  g('slg', 'm5t2', 'Earth fault with sequence impedances', function () {
+    var z1 = R.step(0.02, 0.5, 0.01), z2 = R.chance(0.7) ? z1 : R.step(0.02, 0.5, 0.01), z0 = R.step(0.01, 1, 0.01), If = 3 / (z1 + z2 + z0);
+    return { q: 'At a fault point (per-unit, E = 1.0): Z₁ = ' + f(z1) + ', Z₂ = ' + f(z2) + ', Z₀ = ' + f(z0) + ' pu. What is the single line-to-earth fault current in pu?', a: If, unit: 'pu',
+      steps: ['I_f = 3E ÷ (Z₁ + Z₂ + Z₀)', '= 3 ÷ (' + f(z1) + ' + ' + f(z2) + ' + ' + f(z0) + ') = 3 ÷ ' + f(z1 + z2 + z0), '= ' + f(If) + ' pu', 'For comparison the three-phase fault would be 1 ÷ ' + f(z1) + ' = ' + f(1 / z1) + ' pu'], p: { s: z1 + z2 + z0 } };
+  });
+  g('ctsec', 'm6t1', 'CT secondary current', function () {
+    var pri = R.pick([100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2500, 3000]), sec = R.pick([1, 5]), I = R.step(pri * 0.1, pri * 1.2, pri / 40), Is = I * sec / pri;
+    return { q: 'A ' + pri + '/' + sec + ' A CT has ' + f(I, 4) + ' A flowing in its primary. What is the secondary current?', a: Is, unit: 'A', steps: ['I_s = I_p × ' + sec + ' ÷ ' + pri, '= ' + f(I, 4) + ' × ' + sec + ' ÷ ' + pri + ' = ' + f(Is) + ' A'], p: { pri: pri, sec: sec, I: I } };
+  });
+  var CURVES = { SI: [0.14, 0.02, 'standard inverse'], VI: [13.5, 1, 'very inverse'], EI: [80, 2, 'extremely inverse'] };
+  g('idmt', 'm6t2', 'IDMT relay operating time', function () {
+    var c = R.pick(['SI', 'SI', 'VI', 'EI']), C = CURVES[c], Is = R.pick([50, 100, 150, 200, 300, 400, 600, 800]), M = R.step(2, 20, 0.5), I = Is * M, tms = R.step(0.05, 1, 0.025), base = C[0] / (Math.pow(M, C[1]) - 1), t = tms * base;
+    return { q: 'An IEC ' + C[2] + ' relay (t = TMS × ' + C[0] + ' ÷ (M^' + C[1] + ' − 1)) has I_s = ' + Is + ' A and TMS = ' + tms + '. How long does it take to trip for a fault of ' + f(I, 5) + ' A?', a: t, unit: 's',
+      steps: ['M = ' + f(I, 5) + ' ÷ ' + Is + ' = ' + f(M), 'M^' + C[1] + ' − 1 = ' + f(Math.pow(M, C[1]) - 1, 4), 'Time at TMS 1 = ' + C[0] + ' ÷ ' + f(Math.pow(M, C[1]) - 1, 4) + ' = ' + f(base) + ' s', 't = ' + tms + ' × ' + f(base) + ' = ' + f(t) + ' s'], p: { k: C[0], a: C[1], M: M, tms: tms } };
+  });
+  g('tms', 'm6t2', 'Choosing a TMS for grading', function () {
+    var Is = R.pick([200, 300, 400, 600, 800, 1000]), If = Is * R.step(4, 20, 0.5), tdown = R.step(0.1, 0.6, 0.05), m = R.pick([0.3, 0.35, 0.4]), need = tdown + m, M = If / Is, base = 0.14 / (Math.pow(M, 0.02) - 1), tms = need / base;
+    return { q: 'At the maximum fault current of ' + f(If, 5) + ' A, the downstream relay trips in ' + f(tdown) + ' s. The upstream standard inverse relay has I_s = ' + Is + ' A. With a ' + m + ' s grading margin, what TMS does it need (before rounding up)?', a: tms, unit: '',
+      steps: ['Required time = ' + f(tdown) + ' + ' + m + ' = ' + f(need) + ' s', 'M = ' + f(If, 5) + ' ÷ ' + Is + ' = ' + f(M), 'Time at TMS 1 = 0.14 ÷ (' + f(M) + '^0.02 − 1) = ' + f(base) + ' s', 'TMS = ' + f(need) + ' ÷ ' + f(base) + ' = ' + f(tms) + ' (round up to the next available step)'], p: { need: need, M: M } };
+  });
+  g('zone1', 'm6t3', 'Distance relay Zone 1 reach', function () {
+    var L = R.step(5, 120, 1), z = R.step(0.25, 0.45, 0.01), pc = R.pick([0.8, 0.8, 0.85]), Z1 = L * z * pc;
+    return { q: 'A ' + L + ' km line has an impedance of ' + z + ' Ω/km. What is the Zone 1 reach (primary ohms) at ' + Math.round(pc * 100) + '%?', a: Z1, unit: 'Ω', steps: ['Line impedance = ' + L + ' × ' + z + ' = ' + f(L * z) + ' Ω', 'Zone 1 = ' + pc + ' × ' + f(L * z) + ' = ' + f(Z1) + ' Ω'], p: { L: L, z: z, pc: pc } };
+  });
+  g('zseen', 'm6t3', 'Impedance seen by a distance relay', function () {
+    var V = R.pick([33, 66, 132]), dist = R.step(2, 60, 0.5), z = R.step(0.3, 0.45, 0.01), Zf = dist * z, I = V * 1000 / R3 / Zf;
+    return { q: 'A distance relay on a ' + V + ' kV line measures ' + f(V * 1000 / R3 / 1000, 4) + ' kV (phase to neutral) and ' + f(I, 4) + ' A during a three-phase fault. Line impedance is ' + z + ' Ω/km. How far away is the fault, in km?', a: dist, unit: 'km',
+      steps: ['Z = V ÷ I = ' + f(V * 1000 / R3, 5) + ' ÷ ' + f(I, 4) + ' = ' + f(Zf) + ' Ω', 'Distance = ' + f(Zf) + ' ÷ ' + z + ' = ' + f(dist) + ' km'], p: { dist: dist } };
+  });
+})(SPARK);
+/* ----- Module 7 ----- */
+(function (S) {
+  var f = S.fmt, R = S.R;
+  S.addGen('g98', { topic: 'm7t1', title: 'Inverter output current', make: function () {
+    var three = R.chance(0.4), P = three ? R.step(5, 100, 1) : R.step(1, 8, 0.1), I = three ? P * 1000 / (Math.sqrt(3) * 400) : P * 1000 / 230;
+    return { q: 'A ' + f(P) + ' kW ' + (three ? 'three-phase (400 V)' : 'single-phase (230 V)') + ' solar inverter exports at unity power factor. What current does it inject' + (three ? ' per phase' : '') + '?', a: I, unit: 'A',
+      steps: [three ? 'I = P ÷ (√3 × 400) = ' + f(P * 1000, 5) + ' ÷ 692.8' : 'I = P ÷ 230 = ' + f(P * 1000, 5) + ' ÷ 230', '= ' + f(I) + ' A', I <= 16 ? 'That is within the G98 limit of 16 A per phase' : 'That is over 16 A per phase, so it needs a G99 application'], p: { P: P, three: three } };
+  } });
+})(SPARK);
