@@ -8,7 +8,7 @@ SPARK.addTopic({
     { t: 'The design process', b: [
       'Almost every LV design follows the same sequence. Each step feeds the next.',
       { ol: ['**Brief and loads:** list every load (lighting, small power, HVAC, lifts, EV chargers, kitchens).', '**Maximum demand:** add them up with diversity to find what the supply must provide.', '**Supply:** apply to the DNO for a connection of that size (LV, or 11 kV with your own transformer for big sites).', '**Distribution strategy:** main switchboard, sub-mains to distribution boards, final circuits. Draw the single-line diagram.', '**Size every circuit:** design current, protective device, cable size (current rating, voltage drop, earth fault loop impedance, fault withstand).', '**Fault levels and discrimination:** check every device can break the fault current at its location and that the right device trips first.', '**Schedules and specification:** distribution board schedules, cable schedules, specification for the installer.'] },
-      { job: 'Design software such as Amtech, Trimble (Cymap/ProDesign), ETAP or Dialux (lighting) does the arithmetic, but you must understand every number it prints. Interviews test the hand method.' }
+      { job: 'Design software such as Amtech (LV design), ETAP or DIgSILENT PowerFactory (network studies) and DIALux (lighting) does the arithmetic, but you must understand every number it prints. Interviews test the hand method.' }
     ] },
     { t: 'The single-line diagram (SLD)', b: [
       'An **SLD** (or schematic) shows the whole distribution system with one line standing for all three phases. It is the most important drawing in a power design.',

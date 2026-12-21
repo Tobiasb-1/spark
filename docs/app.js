@@ -184,6 +184,10 @@
       body.appendChild(el('h2', { text: 'Recap' }));
       body.appendChild(el('ul', null, t.recap.map(function (x) { return rich('li', x); })));
       body.appendChild(el('p', { cls: 'small mute', text: t.cards.length + ' flashcards from this topic have been added to Review.' }));
+      var src = S.sources[t.id] || [];
+      if (src.length) body.appendChild(el('details', { cls: 'report' }, el('summary', { text: 'Checked against' }),
+        el('p', { cls: 'small mute', text: 'Every fact in this lesson was checked in December 2026. These are the sources the facts come from, if you want to read further. Values called "typical" or "about" vary from job to job.' }),
+        el('ul', { cls: 'small' }, src.map(function (x) { return el('li', { text: x }); }))));
       nav.appendChild(link('‹ Back', '#/topic/' + id + '/' + (n - 1), 'alt'));
       nav.appendChild(link('Take the quiz', '#/quiz/' + id));
       var more = (t.gens || []).length ? el('div', { cls: 'row' }, link('Practise the maths', '#/practise/topic:' + id, 'quiet wide')) : null;
@@ -547,7 +551,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.5.0';
+  var APPVER = '0.6.0';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';

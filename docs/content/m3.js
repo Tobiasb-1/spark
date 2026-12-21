@@ -18,7 +18,7 @@ SPARK.addTopic({
         ['Primary distribution', '33 kV', 'DNOs'],
         ['Secondary distribution (HV)', '11 kV (some 6.6 kV)', 'DNOs'],
         ['Low voltage (LV)', '400 V three-phase / 230 V single-phase', 'DNOs, up to the customer\u2019s cut-out']] } },
-      { ul: ['**Grid Supply Points (GSPs):** where transmission meets distribution (e.g. 400/132 kV or 275/33 kV).', '**Primary substations:** 33/11 kV, typically 10 to 40 MVA.', '**Secondary (distribution) substations:** 11 kV/400 V, usually 300 to 1500 kVA, the green boxes in housing estates.', 'There are **14 DNO licence areas** in GB, run by 6 groups (e.g. UK Power Networks, National Grid Electricity Distribution, SSEN, SP Energy Networks, Northern Powergrid, Electricity North West).'] },
+      { ul: ['**Grid Supply Points (GSPs):** where transmission meets distribution (e.g. 400/132 kV or 275/33 kV).', '**Primary substations:** 33/11 kV, typically 10 to 40 MVA.', '**Secondary (distribution) substations:** 11 kV/400 V, usually 300 to 1500 kVA, the green boxes in housing estates.', 'There are **14 DNO licence areas** in GB, run by six DNO companies: UK Power Networks, National Grid Electricity Distribution, SSEN, SP Energy Networks, Northern Powergrid and Electricity North West. (Since 2024 Electricity North West has been owned by Iberdrola, which also owns SP Energy Networks.)'] },
       { diff: 'In UK industry talk, "HV" usually means 11 kV and 33 kV (above 1000 V AC), and "LV" means up to 1000 V AC. EHV usually means 66 kV and above.' }
     ] },
     { t: 'How the 11 kV network is arranged', b: [
@@ -27,12 +27,12 @@ SPARK.addTopic({
       { check: { q: 'What is a normally open point (NOP)?', o: ['A broken switch', 'A switch left open so an interconnected network runs radially, ready to be closed to restore supply', 'An unearthed neutral', 'A fault location'], a: 1, why: 'Open rings give radial simplicity with a back-feed option.' } }
     ] }
   ],
-  recap: ['Loss ∝ I²R; higher voltage means lower current and far lower loss.', 'GB: 400/275 kV transmission; 132, 33, 11 kV distribution; 400/230 V LV.', 'NESO operates the system; 14 DNO areas run by 6 groups.', 'GSP → primary (33/11 kV) → secondary (11 kV/400 V) substations.', '11 kV usually open rings with a normally open point and RMUs.'],
+  recap: ['Loss ∝ I²R; higher voltage means lower current and far lower loss.', 'GB: 400/275 kV transmission; 132, 33, 11 kV distribution; 400/230 V LV.', 'NESO operates the system; 14 DNO licence areas run by six DNO companies.', 'GSP → primary (33/11 kV) → secondary (11 kV/400 V) substations.', '11 kV usually open rings with a normally open point and RMUs.'],
   quiz: [
     { q: 'If transmission voltage is doubled for the same power, I²R losses become...', o: ['double', 'half', 'a quarter', 'the same'], a: 2, why: 'Current halves; loss ∝ I², so ¼.' },
     { q: 'The main GB transmission voltages are...', o: ['33 kV and 11 kV', '400 kV and 275 kV', '132 kV and 66 kV', '765 kV and 500 kV'], a: 1, why: 'England and Wales transmission is 400 and 275 kV; Scotland also includes 132 kV.' },
     { q: 'A primary substation typically transforms...', o: ['400 kV to 132 kV', '33 kV to 11 kV', '11 kV to 400 V', '230 V to 12 V'], a: 1, why: 'Primary: 33/11 kV. Secondary: 11 kV/400 V.' },
-    { q: 'How many DNO licence areas are there in GB?', o: ['6', '10', '14', '50'], a: 2, why: '14 licence areas run by 6 groups.' },
+    { q: 'How many DNO licence areas are there in GB?', o: ['6', '10', '14', '50'], a: 2, why: '14 licence areas, run by six DNO companies.' },
     { q: 'In UK practice "LV" means up to...', o: ['50 V', '230 V', '1000 V AC', '11 kV'], a: 2, why: 'Low voltage is up to 1000 V AC (1500 V DC).' },
     { q: 'An RMU is...', o: ['a type of motor', 'compact 11 kV switchgear at a secondary substation', 'a meter', 'a type of fuse'], a: 1, why: 'Ring Main Unit: two ring switches plus a transformer protection circuit.' },
     { q: 'Which organisation balances supply and demand on the GB system?', o: ['Ofgem', 'NESO', 'The DNOs', 'The IET'], a: 1, why: 'The National Energy System Operator (formerly National Grid ESO).' },

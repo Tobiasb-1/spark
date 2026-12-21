@@ -4,7 +4,7 @@
 /* ---------- Glossary: [term, meaning, topic id] ---------- */
 SPARK.addTerms([
   ['AC', 'Alternating current: current that reverses direction, 50 times a second (50 Hz) in the UK.', 'm1t2'],
-  ['ACB', 'Air circuit breaker: a large breaker (typically 630 A to 6300 A) used as an incomer or big outgoing way on a main LV switchboard.', 'm4t1'],
+  ['ACB', 'Air circuit breaker: a large breaker (typically about 800 A to 6300 A) used as an incomer or big outgoing way on a main LV switchboard.', 'm4t1'],
   ['ADS', 'Automatic disconnection of supply: the main BS 7671 method of protecting against electric shock. A fault to earth makes a big enough current to trip the device within the required time.', 'm4t6'],
   ['AFDD', 'Arc fault detection device: senses the electrical signature of dangerous arcing (for example a damaged cable) and disconnects the circuit.', 'm4t5'],
   ['Ampere-turns', 'Current × number of turns: the "push" that creates magnetic flux in a coil (magnetomotive force).', 'm0t4'],
@@ -207,7 +207,7 @@ SPARK.addScenario({
   id: 'sc10', title: 'Replacing a faulty breaker safely', topic: 'm8t1',
   situation: 'You are asked to supervise replacing a faulty MCB in a live commercial distribution board.',
   steps: [
-    { q: 'Can the work be done live?', o: ['Yes, it is only an MCB', 'Only if it is unreasonable to make it dead (EAWR Reg 14); normally isolate the board', 'Yes, with rubber gloves', 'Yes, if quick'], a: 1, why: 'Live work needs justification and precautions; it is rarely justified for this.' },
+    { q: 'Can the work be done live?', o: ['Yes, it is only an MCB', 'Only if all three EAWR Reg 14 tests are met (unreasonable to make it dead, reasonable to work live, suitable precautions); normally isolate the board', 'Yes, with rubber gloves', 'Yes, if quick'], a: 1, why: 'Live work needs justification and precautions; it is rarely justified for this.' },
     { q: 'After isolating and locking off, what is the correct testing sequence?', o: ['Test dead, then work', 'Prove the tester on a known source, test dead, prove the tester again', 'Check the indicator light', 'Ask the client'], a: 1, why: 'Prove, test, prove (GS38-compliant tester).' },
     { q: 'What also needs checking before work starts?', o: ['That there are no other sources: back-feeds from generators, PV or batteries', 'The weather', 'The breaker\u2019s colour', 'Nothing else'], a: 0, why: 'Embedded generation and UPS systems can keep circuits live after isolation.' }
   ]
@@ -238,7 +238,7 @@ SPARK.addPrompts([
   { q: 'Walk me through sizing a cable.', topic: 'm4t3', pts: ['Find the design current I_b.', 'Choose a device I_n ≥ I_b.', 'Apply correction factors (ambient, grouping, insulation, device type) to find the tabulated rating needed.', 'Choose a cable with I_t at least that.', 'Check voltage drop, Zs/disconnection time and the adiabatic equation for the CPC.'] },
   { q: 'Explain the difference between TN-S, TN-C-S and TT earthing.', topic: 'm3t3', pts: ['TN-S: separate earth from the source, often the cable sheath.', 'TN-C-S (PME): combined PEN in the supply, split at the origin; most common now.', 'TT: own earth electrode, high Ze, so RCDs are needed.', 'PME risk: broken PEN can make earthed metalwork live.'] },
   { q: 'What is discrimination and how do you achieve it?', topic: 'm6t2', pts: ['Only the device nearest the fault operates.', 'Fuses: ratio about 1.6:1 or check I²t data.', 'Relays: grading margins of about 0.3 to 0.4 s at maximum fault current.', 'Tools: time-current curves, manufacturer tables, zone-selective interlocking.'] },
-  { q: 'What is earth fault loop impedance and why does it matter?', topic: 'm4t6', pts: ['Zs = Ze + (R₁ + R₂).', 'It sets the earth fault current I = U₀ ÷ Zs.', 'The current must trip the device within the BS 7671 time (e.g. 0.4 s for final circuits up to 63 A).', 'So Zs must be below the device\u2019s maximum.'] },
+  { q: 'What is earth fault loop impedance and why does it matter?', topic: 'm4t6', pts: ['Zs = Ze + (R₁ + R₂).', 'It sets the earth fault current I = U₀ ÷ Zs.', 'The current must trip the device within the BS 7671 time (e.g. 0.4 s on TN systems for final circuits up to 63 A with sockets, or 32 A fixed equipment).', 'So Zs must be below the device\u2019s maximum.'] },
   { q: 'How does an RCD work, and what types are there?', topic: 'm4t5', pts: ['Compares line and neutral currents in a toroid.', 'A difference means leakage to earth; trips at e.g. 30 mA.', 'Types AC, A, F and B depending on waveforms detected.', 'Type B (or A + 6 mA DC detection) for EV chargers and some drives.'] },
   { q: 'Why do we transmit power at high voltage?', topic: 'm3t1', pts: ['For the same power, higher voltage means lower current.', 'Losses go with I²R.', 'Double the voltage, a quarter of the losses; smaller conductors.'] },
   { q: 'Explain per-unit and why it is used.', topic: 'm3t2', pts: ['Values expressed as a fraction of base values.', 'Choose a power base and voltage bases for each level.', 'Transformers disappear from the calculation (same pu on both sides).', 'Makes fault calculations across voltage levels easy.'] },

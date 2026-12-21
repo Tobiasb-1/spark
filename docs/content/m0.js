@@ -6,12 +6,12 @@ SPARK.addTopic({
   intro: 'Prefixes, powers of ten, phasors and the bit of trig that power engineering runs on.',
   sections: [
     { t: 'Prefixes and powers of ten', b: [
-      'Power engineering spans huge ranges: milliohms of cable resistance, kiloamps of fault current, megawatts of generation. Getting a prefix wrong by 1000 is the most common mistake in the whole field.',
+      'Power engineering spans huge ranges: milliohms of cable resistance, kiloamps of fault current, megawatts of generation. Getting a prefix wrong by 1000 is one of the most common mistakes beginners make.',
       { tbl: { head: ['Prefix', 'Symbol', 'Times', 'Where you see it'], rows: [
         ['milli', 'm', '10⁻³', 'mΩ cable resistance, mA RCD trip current'],
         ['kilo', 'k', '10³', 'kV, kW, kVA, kA fault levels'],
         ['mega', 'M', '10⁶', 'MW power stations, MVA transformers'],
-        ['giga', 'G', '10⁹', 'GW national demand (UK peak is about 45 GW)']] } },
+        ['giga', 'G', '10⁹', 'GW national demand (GB winter peak is very roughly 45 GW)']] } },
       { diff: 'In electronics you live in µ, n and p. In power you live in k and M, and the small end is milli. Microfarads still appear for power factor capacitors.' },
       { ex: { t: 'Converting units', q: 'A transformer is rated 1.5 MVA. What is that in kVA?', s: ['1 MVA = 1000 kVA', '1.5 × 1000 = 1500 kVA'], a: '1500 kVA' } },
       { check: { q: 'A fault current of 16 kA is how many amps?', o: ['160 A', '1,600 A', '16,000 A', '16,000,000 A'], a: 2, why: 'kilo means × 1000, so 16 × 1000 = 16,000 A.' } }
@@ -42,7 +42,7 @@ SPARK.addTopic({
       { check: { q: 'To multiply two phasors in polar form you...', o: ['add sizes, add angles', 'multiply sizes, add angles', 'multiply sizes, multiply angles', 'add sizes, multiply angles'], a: 1, why: 'Multiply the magnitudes and add the angles. Dividing is the reverse: divide magnitudes, subtract angles.' } }
     ] }
   ],
-  recap: ['k = × 1000, M = × 1,000,000, m = ÷ 1000. Most power errors are prefix errors.', '√3 ≈ 1.732 links phase and line values; √2 links RMS and peak.', 'Power loss goes with I²: double the current, four times the heat.', 'Power and impedance triangles use Pythagoras and cos/sin.', 'A phasor is a frozen sine wave arrow. Use j, rectangular to add, polar to multiply.'],
+  recap: ['k = × 1000, M = × 1,000,000, m = ÷ 1000. Prefix slips are a very common source of errors.', '√3 ≈ 1.732 links phase and line values; √2 links RMS and peak.', 'Power loss goes with I²: double the current, four times the heat.', 'Power and impedance triangles use Pythagoras and cos/sin.', 'A phasor is a frozen sine wave arrow. Use j, rectangular to add, polar to multiply.'],
   quiz: [
     { q: 'How many kW is 2.4 MW?', o: ['24 kW', '240 kW', '2,400 kW', '24,000 kW'], a: 2, why: '1 MW = 1000 kW, so 2.4 MW = 2400 kW.' },
     { q: 'A cable resistance of 0.025 Ω is the same as...', o: ['2.5 mΩ', '25 mΩ', '250 mΩ', '25 kΩ'], a: 1, why: '0.025 × 1000 = 25 mΩ.' },
@@ -55,7 +55,7 @@ SPARK.addTopic({
     { q: 'To add two phasors, it is easiest to use...', o: ['polar form', 'rectangular form', 'either, it makes no difference', 'degrees only'], a: 1, why: 'Add real parts and j parts separately in rectangular form.' },
     { q: '(10 ∠ 30°) × (2 ∠ 15°) = ?', o: ['20 ∠ 45°', '12 ∠ 45°', '20 ∠ 450°', '5 ∠ 15°'], a: 0, why: 'Multiply sizes (10 × 2 = 20), add angles (30 + 15 = 45°).' },
     { q: 'Multiplying a phasor by j does what?', o: ['Doubles it', 'Rotates it 90° anticlockwise', 'Rotates it 180°', 'Makes it zero'], a: 1, why: 'j is a 90° rotation; j × j = −1 is a 180° rotation.' },
-    { q: 'UK peak national electricity demand is roughly...', o: ['45 MW', '450 MW', '45 GW', '45 TW'], a: 2, why: 'GB peak demand is in the order of 45 GW (tens of gigawatts).' }
+    { q: 'UK peak national electricity demand is roughly...', o: ['45 MW', '450 MW', '45 GW', '45 TW'], a: 2, why: 'GB winter peak demand is tens of gigawatts, very roughly 45 GW. MW is far too small and TW far too big.' }
   ],
   cards: [['What is √3 and where is it used?', '1.732. Line voltage = √3 × phase voltage, and three-phase power P = √3 × V_L × I_L × pf.'], ['What is √2 used for?', 'Peak = √2 × RMS for a sine wave (230 V RMS ≈ 325 V peak).'], ['Power loss in a cable goes with...', 'I²R. Double the current, four times the loss.'], ['Rectangular vs polar: when to use each?', 'Add/subtract in rectangular (a + jb). Multiply/divide in polar (|Z| ∠ θ).'], ['What does j do to a phasor?', 'Rotates it 90° anticlockwise. j² = −1.'], ['How do you convert R + jX to polar?', '|Z| = √(R² + X²), θ = tan⁻¹(X/R).'], ['1 MVA = ? kVA', '1000 kVA'], ['cos⁻¹(0.8) = ?', '36.9° (and sin 36.9° = 0.6)']],
   gens: ['prefix', 'rect2polar', 'pythag']
@@ -120,7 +120,7 @@ SPARK.addTopic({
       { f: 'Parallel: 1/R = 1/R₁ + 1/R₂ + ...    two only: R = R₁R₂ ÷ (R₁ + R₂)', note: 'Same voltage across each. Loads on a supply are in parallel.' },
       { ex: { t: 'Parallel cables', q: 'Two identical cables, each 0.08 Ω, are run in parallel to carry a big load. What is the combined resistance?', s: ['Two equal in parallel = half of one', '0.08 ÷ 2 = 0.04 Ω'], a: '0.04 Ω' } },
       { ex: { t: 'Ring final circuit', q: 'A UK ring circuit is a loop of cable with both ends at the consumer unit. If the whole ring\u2019s line conductor measures 0.6 Ω end to end, what is the resistance to the mid-point of the ring?', s: ['At the mid-point you have two paths of 0.3 Ω each in parallel', '0.3 × 0.3 ÷ (0.3 + 0.3) = 0.15 Ω', 'This is the ring rule: mid-point = end-to-end ÷ 4'], a: '0.15 Ω' } },
-      { diff: 'Ring circuits are a UK speciality. Most countries use only radial circuits. Expect a ring question in UK interviews.' }
+      { diff: 'Ring circuits are mainly a UK practice (and some countries that follow UK wiring). Most of the world uses radial circuits. Expect a ring question in UK interviews.' }
     ] },
     { t: 'Voltage dividers and drops', b: [
       'A cable feeding a load is a voltage divider: some voltage is lost in the cable, the rest reaches the load.',

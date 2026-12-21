@@ -2,7 +2,7 @@
    All content is rendered with textContent / createElement. No innerHTML is used anywhere. */
 'use strict';
 var SPARK = (function () {
-  var S = { modules: [], topics: [], gens: Object.create(null), genList: [], terms: [], scenarios: [], prompts: [] };
+  var S = { modules: [], topics: [], gens: Object.create(null), genList: [], terms: [], scenarios: [], prompts: [], sources: Object.create(null) };
 
   S.addModule = function (m) { S.modules.push(m); };
   S.addTopic = function (t) {
@@ -12,6 +12,7 @@ var SPARK = (function () {
   };
   S.addTerms = function (list) { list.forEach(function (x) { S.terms.push({ term: x[0], def: x[1], topic: x[2] }); }); };
   S.addScenario = function (sc) { sc.steps.forEach(function (st, i) { st.id = sc.id + ':s' + i; st.topic = sc.topic; }); S.scenarios.push(sc); };
+  S.addSources = function (map) { Object.keys(map).forEach(function (id) { S.sources[id] = map[id].slice(); }); };
   S.addPrompts = function (list) { list.forEach(function (p) { S.prompts.push(p); }); };
   S.addGen = function (id, g) { g.id = id; S.gens[id] = g; S.genList.push(g); };
   /* Find the lesson section that best covers a quiz question, by shared words and numbers.

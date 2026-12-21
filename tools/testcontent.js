@@ -1,6 +1,7 @@
 const S = require('./load.js');
 let bad = 0; const ids = new Set();
 function err(m) { console.log('PROBLEM', m); bad++; }
+for (const id of Object.keys(S.sources)) if (!S.topics.some(t => t.id === id)) err('sources for unknown topic ' + id);
 for (const t of S.topics) {
   if (ids.has(t.id)) err('dup topic ' + t.id); ids.add(t.id);
   if (!S.module(t.mod)) err('no module ' + t.id);
@@ -14,6 +15,9 @@ for (const t of S.topics) {
     if (!q.why) err(t.id + ' no explanation: ' + q.q);
     if ((q.q + q.o.join('') + (q.why||'')).split('**').length % 2 === 0) err(t.id + ' unbalanced ** in ' + q.q);
   }
+  const src = S.sources[t.id];
+  if (!Array.isArray(src) || !src.length) err(t.id + ' has no "Checked against" sources');
+  else for (const x of src) if (typeof x !== 'string' || x.length < 5) err(t.id + ' bad source entry');
   const all = JSON.stringify(t);
   if (/\*\*[^*]*$/.test(all.replace(/\*\*[^*]+\*\*/g, ''))) err(t.id + ' stray **');
 }
