@@ -52,6 +52,12 @@ const check = {
   zone1: p => p.L * p.z * p.pc,
   zseen: p => p.dist,
   g98: p => p.three ? p.P * 1000 / (r3 * 400) : p.P * 1000 / 230,
+  pvvoc: p => p.N * p.voc * (1 - p.beta * (25 - p.T) / 100),
+  pvstring: p => { let n = 0; while ((n + 1) * p.voc * (1 - p.beta * 35 / 100) <= p.Vmax) n++; return n; },
+  pvcf: p => p.E / (87.6 * p.P),
+  windp: p => 0.6125 * Math.PI * (p.D / 2) ** 2 * p.v ** 3 * p.cp / 1000,
+  battrun: p => p.E * p.dod * p.eff / p.L,
+  vrise: p => (p.P / 0.23) * (p.L * p.r / 500) / 2.3,
   genspeed: p => p.ask === 'n' ? 6000 / p.p : p.p * p.n / 120,
 };
 let bad = 0, n = 0;

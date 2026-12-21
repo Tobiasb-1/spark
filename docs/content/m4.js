@@ -143,7 +143,7 @@ SPARK.addTopic({
     { q: 'Does the mV/A/m figure already include the return conductor?', o: ['Yes', 'No, double the length', 'Only for three-phase', 'Only for DC'], a: 0, why: 'Use the one-way route length.' },
     { q: 'A sub-main drops 2%. A lighting final circuit from that board may drop at most about...', o: ['3%', '1%', '5%', '0%'], a: 1, why: 'Total for lighting is 3%; 3 − 2 = 1%.' },
     { q: 'For an installation with its own private transformer, BS 7671 guidance for other uses is...', o: ['3%', '5%', '8%', '12%'], a: 2, why: '6% lighting, 8% other uses.' },
-    { q: 'Bigger cable cross-section means mV/A/m...', o: ['increases', 'decreases', 'stays the same', 'becomes negative'], a: 1, why: 'Larger conductors have lower resistance.' }
+    { s: 'The mV/A/m method', q: 'Bigger cable cross-section means mV/A/m...', o: ['increases', 'decreases', 'stays the same', 'becomes negative'], a: 1, why: 'Larger conductors have lower resistance.' }
   ],
   cards: [['Voltage drop formula', 'VD = mV/A/m × I_b × L ÷ 1000'], ['Voltage drop guidance (public supply)', '3% lighting (6.9 V), 5% other (11.5 V)'], ['Voltage drop guidance (private supply)', '6% lighting, 8% other'], ['Three-phase drop compares with...', '400 V (line-to-line)'], ['2.5 mm² T&E mV/A/m', 'About 18']],
   gens: ['vdrop', 'vdrop3']

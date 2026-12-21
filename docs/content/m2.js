@@ -120,7 +120,7 @@ SPARK.addTopic({
   quiz: [
     { q: 'A 4-pole generator must turn at what speed for 50 Hz?', o: ['750 rpm', '1500 rpm', '3000 rpm', '3600 rpm'], a: 1, why: 'n = 120 × 50 ÷ 4 = 1500 rpm.' },
     { q: 'Grid frequency falling means...', o: ['generation exceeds demand', 'demand exceeds generation', 'voltage is too high', 'nothing'], a: 1, why: 'More load than input slows the machines.' },
-    { q: 'Generator excitation mainly controls...', o: ['frequency', 'voltage and reactive power', 'speed', 'real power'], a: 1, why: 'Field current sets internal EMF and so voltage and var output.' },
+    { s: 'Synchronous generators', q: 'Generator excitation mainly controls...', o: ['frequency', 'voltage and reactive power', 'speed', 'real power'], a: 1, why: 'Field current sets internal EMF and so voltage and var output.' },
     { q: 'Compared with the grid, a standby generator gives...', o: ['higher fault current', 'lower fault current', 'the same fault current', 'no fault current'], a: 1, why: 'Its impedance is much higher, so protection must be checked on generator supply too.' },
     { q: 'Inverter-based generation typically limits fault current to about...', o: ['1.1 to 1.5 × rated', '5 to 10 × rated', '20 × rated', 'zero'], a: 0, why: 'The power electronics would be damaged by more.' },
     { q: 'Which is NOT a synchronising condition?', o: ['Equal voltage', 'Equal frequency', 'Same phase sequence', 'Same kVA rating'], a: 3, why: 'Ratings can differ; voltage, frequency, sequence and phase angle must match.' },

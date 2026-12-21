@@ -48,7 +48,7 @@ SPARK.addTopic({
     { q: 'A cable resistance of 0.025 Ω is the same as...', o: ['2.5 mΩ', '25 mΩ', '250 mΩ', '25 kΩ'], a: 1, why: '0.025 × 1000 = 25 mΩ.' },
     { q: 'What is √3 to three significant figures?', o: ['1.41', '1.73', '1.67', '3.00'], a: 1, why: '√3 = 1.732...' },
     { q: 'A sine wave has an RMS value of 230 V. What is its peak?', o: ['163 V', '230 V', '325 V', '398 V'], a: 2, why: 'Peak = √2 × RMS = 1.414 × 230 ≈ 325 V.' },
-    { q: 'P = 60 kW and Q = 80 kvar. What is S?', o: ['20 kVA', '100 kVA', '140 kVA', '4,800 kVA'], a: 1, why: 'S = √(60² + 80²) = √10,000 = 100 kVA.' },
+    { s: 'Right-angle triangles and trig', q: 'P = 60 kW and Q = 80 kvar. What is S?', o: ['20 kVA', '100 kVA', '140 kVA', '4,800 kVA'], a: 1, why: 'S = √(60² + 80²) = √10,000 = 100 kVA.' },
     { q: 'What is cos⁻¹(0.8) in degrees?', o: ['36.9°', '53.1°', '45°', '0.64°'], a: 0, why: 'cos 36.9° = 0.8. (53.1° is the angle whose cosine is 0.6.)' },
     { q: 'Why do power engineers write j instead of i for √−1?', o: ['It is shorter', 'Because i is used for current', 'Because j is a European standard', 'There is no reason'], a: 1, why: 'i (or I) means current, so j avoids confusion.' },
     { q: 'Convert 6 + j8 to polar form.', o: ['10 ∠ 53.1°', '14 ∠ 45°', '10 ∠ 36.9°', '48 ∠ 90°'], a: 0, why: '|Z| = √(36 + 64) = 10; θ = tan⁻¹(8/6) = 53.1°.' },

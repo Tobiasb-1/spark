@@ -3,6 +3,6 @@
 - Project rules: keep all project files in this repository only (no copies on a local PC). Do not upload any other work anywhere unless explicitly asked.
 - Plain-language, UK conventions (230/400 V, 50 Hz, BS 7671:2018+A4:2026, IEC). Facts must be correct: check them against the standards or reputable sources.
 - Security: no third-party code, no innerHTML, keep the CSP in `docs/index.html` strict.
-- Before each release: run `node tools/testcontent.js docs` and `node tools/testgen.js docs` (both must report 0 problems), and the Playwright run in `tools/e2e.js`.
+- Before each release: run `node tools/testcontent.js docs`, `node tools/testgen.js docs` and `node tools/teststorage.js docs` and `node tools/testlinks.js docs` (all must report 0 problems), and the Playwright run in `tools/e2e.js`.
 - Releasing: bump `VERSION` in `docs/sw.js` and `APPVER` in `docs/app.js`; add any new content file to both `docs/index.html` and the `FILES` list in `docs/sw.js`.
 - Every generator must return `p` (its inputs) and have an independent check in `tools/testgen.js`.

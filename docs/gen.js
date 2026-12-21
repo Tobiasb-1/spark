@@ -301,3 +301,42 @@
       steps: [three ? 'I = P ÷ (√3 × 400) = ' + f(P * 1000, 5) + ' ÷ 692.8' : 'I = P ÷ 230 = ' + f(P * 1000, 5) + ' ÷ 230', '= ' + f(I) + ' A', I <= 16 ? 'That is within the G98 limit of 16 A per phase' : 'That is over 16 A per phase, so it needs a G99 application'], p: { P: P, three: three } };
   } });
 })(SPARK);
+(function (S) {
+  var f = S.fmt, R = S.R;
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  /* ----- Module 9 (shown as Module 8): Renewables and storage ----- */
+  g('pvvoc', 'm9t1', 'PV string voltage on a cold morning', function () {
+    var N = R.int(8, 20), voc = R.step(37, 50, 0.1), beta = R.step(-0.35, -0.24, 0.01), T = R.pick([-10, -15]);
+    var k = 1 + (beta / 100) * (T - 25), V = N * voc * k;
+    return { q: 'A string has ' + N + ' panels, each with V_oc = ' + f(voc) + ' V at STC and a temperature coefficient of ' + f(beta) + ' %/°C. What is the string open-circuit voltage at a cell temperature of ' + T + ' °C?', a: V, unit: 'V',
+      steps: ['Correction = 1 + (' + f(beta) + ' ÷ 100) × (' + T + ' − 25) = ' + f(k, 4), 'V_oc,string = ' + N + ' × ' + f(voc) + ' × ' + f(k, 4), '= ' + f(V) + ' V', 'Colder panels give a higher voltage, so this is the worst case for the inverter\u2019s maximum DC input'], p: { N: N, voc: voc, beta: beta, T: T } };
+  });
+  g('pvstring', 'm9t1', 'Most panels in a string', function () {
+    var Vmax = R.pick([600, 800, 1000, 1100]), voc = R.step(37, 50, 0.1), beta = R.step(-0.35, -0.24, 0.01), T = -10;
+    var vc = voc * (1 + (beta / 100) * (T - 25)), n = Math.floor(Vmax / vc);
+    return { q: 'An inverter accepts up to ' + Vmax + ' V DC. Each panel has V_oc = ' + f(voc) + ' V at STC and a coefficient of ' + f(beta) + ' %/°C. Using a design minimum of −10 °C, what is the most panels you can put in one string?', a: n, unit: 'panels', tol: 0.001,
+      steps: ['Cold V_oc per panel = ' + f(voc) + ' × (1 + (' + f(beta) + ' ÷ 100) × (−10 − 25)) = ' + f(vc, 4) + ' V', Vmax + ' ÷ ' + f(vc, 4) + ' = ' + f(Vmax / vc, 4), 'Round down: ' + n + ' panels'], p: { Vmax: Vmax, voc: voc, beta: beta } };
+  });
+  g('pvcf', 'm9t1', 'Capacity factor', function () {
+    var solar = R.chance(0.6), P = solar ? R.step(3, 10, 0.5) : R.step(1, 6, 0.5), cf0 = solar ? R.step(0.085, 0.12, 0.001) : R.step(0.22, 0.45, 0.01);
+    var E = Math.round(P * 8760 * cf0), cf = 100 * E / (P * 8760);
+    return { q: solar ? 'A ' + f(P) + ' kWp rooftop solar system makes ' + f(E, 5) + ' kWh in a year. What is its capacity factor?' : 'A ' + f(P) + ' MW wind turbine makes ' + f(E, 6) + ' MWh in a year. What is its capacity factor?', a: cf, unit: '%',
+      steps: [solar ? 'Maximum possible = ' + f(P) + ' kW × 8760 h = ' + f(P * 8760, 5) + ' kWh' : 'Maximum possible = ' + f(P) + ' MW × 8760 h = ' + f(P * 8760, 5) + ' MWh', 'Capacity factor = ' + f(E, 6) + ' ÷ ' + f(P * 8760, 5) + ' × 100 = ' + f(cf) + ' %'], p: { solar: solar, P: P, E: E } };
+  });
+  g('windp', 'm9t2', 'Wind turbine power', function () {
+    var D = R.step(40, 160, 10), v = R.step(4, 13, 0.5), cp = R.step(0.35, 0.48, 0.01), A = Math.PI * D * D / 4, P = 0.5 * 1.225 * A * Math.pow(v, 3) * cp / 1000;
+    return { q: 'A turbine has a rotor diameter of ' + D + ' m and a power coefficient C_p = ' + f(cp) + '. Air density is 1.225 kg/m³. What power does it make at a wind speed of ' + f(v) + ' m/s?', a: P, unit: 'kW',
+      steps: ['Swept area A = π × ' + D + '² ÷ 4 = ' + f(A, 5) + ' m²', 'P = ½ × 1.225 × ' + f(A, 5) + ' × ' + f(v) + '³ × ' + f(cp), '= ' + f(P) + ' kW'], p: { D: D, v: v, cp: cp } };
+  });
+  g('battrun', 'm9t3', 'How long a battery lasts', function () {
+    var E = R.pick([5, 5.2, 7.5, 9.5, 10, 13.5, 15, 20]), dod = R.step(0.8, 1, 0.05), eff = R.step(0.9, 0.97, 0.01), L = R.step(0.3, 3, 0.1), h = E * dod * eff / L;
+    return { q: 'A ' + f(E) + ' kWh home battery can use ' + f(dod * 100) + '% of its capacity, and the inverter is ' + f(eff * 100) + '% efficient. How many hours can it supply a steady ' + f(L) + ' kW load?', a: h, unit: 'h',
+      steps: ['Usable energy = ' + f(E) + ' × ' + f(dod) + ' = ' + f(E * dod, 4) + ' kWh', 'Delivered after the inverter = ' + f(E * dod, 4) + ' × ' + f(eff) + ' = ' + f(E * dod * eff, 4) + ' kWh', 'Time = ' + f(E * dod * eff, 4) + ' ÷ ' + f(L) + ' = ' + f(h) + ' h'], p: { E: E, dod: dod, eff: eff, L: L } };
+  });
+  g('vrise', 'm9t4', 'Voltage rise from exporting', function () {
+    var c = R.pick([[4, 4.61], [6, 3.08], [10, 1.83], [16, 1.15], [25, 0.727]]), P = R.step(1, 3.6, 0.1), L = R.step(10, 60, 5);
+    var I = P * 1000 / 230, Rl = 2 * L * c[1] / 1000, dV = I * Rl, pc = 100 * dV / 230;
+    return { q: 'A ' + f(P) + ' kW single-phase inverter exports at unity power factor through ' + L + ' m of ' + c[0] + ' mm² copper cable (' + c[1] + ' mΩ per metre per conductor). What is the voltage rise in the cable, as a percentage of 230 V?', a: pc, unit: '%',
+      steps: ['I = ' + f(P * 1000, 4) + ' ÷ 230 = ' + f(I) + ' A', 'Line + neutral resistance = 2 × ' + L + ' × ' + c[1] + ' ÷ 1000 = ' + f(Rl, 4) + ' Ω', 'Rise = ' + f(I) + ' × ' + f(Rl, 4) + ' = ' + f(dV) + ' V', '= ' + f(dV) + ' ÷ 230 × 100 = ' + f(pc) + ' %'], p: { P: P, L: L, r: c[1] } };
+  });
+})(SPARK);

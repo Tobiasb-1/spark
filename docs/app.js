@@ -82,11 +82,18 @@
         fb.className = 'fb ' + (ok ? 'good' : 'bad');
         fb.appendChild(el('div', { cls: 'v', text: ok ? 'Correct' : 'Not quite' }));
         if (q.why) fb.appendChild(rich('p', q.why));
+        lessonLink(fb, q);
         done(ok);
       });
       buttons.push(b); wrap.appendChild(b);
     });
     box.appendChild(wrap); box.appendChild(fb);
+  }
+  // Link from a quiz question back to the lesson section that covers it.
+  function lessonLink(box, q) {
+    if (!q.topic) return;
+    var sec = S.sectionFor(q); if (!sec) return;
+    box.appendChild(el('p', { cls: 'small' }, el('a', { href: '#/topic/' + sec.topic + '/' + sec.i, text: 'Read this in the lesson: ' + sec.title + ' ›' })));
   }
   function solution(inst) {
     return el('div', null, el('ol', null, inst.steps.map(function (s) { return rich('li', s); })), rich('p', '**Answer:** ' + S.fmt(inst.a, inst.sig) + (inst.unit ? ' ' + inst.unit : '')));
@@ -261,7 +268,8 @@
       if (item.kind === 'mc') mcq(box, item.q, done); else numeric(box, item.inst, done);
       box.appendChild(nb);
       box.appendChild(reportBox('Quiz: ' + t.title + ' | ' + (item.kind === 'mc' ? item.q.q : item.inst.q)));
-      show(head, box);
+      var note = (i === 0 && !isRead(t)) ? el('p', { cls: 'small mute', text: 'This quiz covers all ' + t.sections.length + ' parts of the lesson. If a question looks new, tap the link under the answer to read that part.' }) : null;
+      show(head, note, box);
     }
     function finish() {
       var sc = right / set.length;
@@ -321,6 +329,7 @@
           if (a.given != null && !a.ok) card.appendChild(rich('p', 'You chose: ' + it.q.o[a.given]));
           card.appendChild(rich('p', '**Right answer:** ' + it.q.o[it.q.a]));
           if (it.q.why) card.appendChild(rich('p', it.q.why, { cls: 'small' }));
+          lessonLink(card, it.q);
         } else {
           card.appendChild(rich('p', it.inst.q, { cls: 'q' }));
           if (a.given && !a.ok) card.appendChild(el('p', { text: 'You put: ' + a.given + ' ' + (it.inst.unit || '') }));
@@ -339,7 +348,7 @@
   function findItem(id) {
     var t = S.topic(id.split(':')[0]); if (!t) return null;
     if (id.indexOf(':c') > 0) { var c = t.cards.find(function (x) { return x.id === id; }); return c ? { kind: 'card', c: c, t: t } : null; }
-    var q = t.quiz.find(function (x) { return x.id === id; }); return q ? { kind: 'mc', q: q, t: t } : null;
+    var q = (t.quiz || []).find(function (x) { return x.id === id; }); return q ? { kind: 'mc', q: q, t: t } : null;
   }
   function review(extra) {
     var ids = S.dueIds().filter(findItem);
@@ -376,9 +385,9 @@
 
   /* ---------- SETTINGS ---------- */
   function settings() {
-    var d = S.data, msg = el('p', { cls: 'small' });
+    var d = S.data, msg = el('p', { cls: 'small', id: 'restore-msg' });
     function download() {
-      var blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify(S.data)], { type: 'application/json' });
       var a = el('a', { href: URL.createObjectURL(blob), download: 'spark-backup-' + S.today() + '.json' });
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }
@@ -389,8 +398,7 @@
       r.onload = function () {
         var obj; try { obj = JSON.parse(r.result); } catch (e) { obj = null; }
         if (!S.validate(obj)) { msg.textContent = 'That file is not a Spark backup.'; return; }
-        var clean = { v: 1, read: obj.read || {}, part: obj.part || {}, best: obj.best || {}, srs: obj.srs || {}, gen: obj.gen || {}, flags: (obj.flags || []).slice(0, 500), days: (obj.days || []).slice(-400), quizzes: +obj.quizzes || 0, exams: Array.isArray(obj.exams) ? obj.exams.slice(-50) : [] };
-        S.data = Object.assign(S.load(), clean); localStorage.setItem('spark.v1', JSON.stringify(S.data)); msg.textContent = 'Backup restored.'; updateStreak();
+        S.data = S.clean(obj); S.save(); updateStreak(); settings(); var m = document.getElementById('restore-msg'); if (m) m.textContent = 'Backup restored.';
       };
       r.readAsText(f);
     });
@@ -417,7 +425,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.2.0';
+  var APPVER = '0.3.0';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';
