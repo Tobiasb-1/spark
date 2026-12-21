@@ -48,7 +48,7 @@ button{font-family:inherit}
 .lesson h2{margin-top:0}
 .lesson ul,.lesson ol{padding-left:22px;margin:.5em 0}.lesson li{margin:.35em 0}
 .formula{background:var(--co2);border-radius:12px;padding:14px 16px;margin:12px 0}
-.formula .eq{font:600 20px/1.35 ui-monospace,"SF Mono",Menlo,monospace;color:var(--co);overflow-wrap:anywhere}
+.formula .eq{font:600 20px/1.35 ui-monospace,"SF Mono",Menlo,monospace;color:var(--co);overflow-wrap:anywhere;white-space:pre-wrap}
 .formula table{border-collapse:collapse;margin-top:8px;font-size:15px;width:100%}
 .formula td{padding:3px 8px 3px 0;vertical-align:top}
 .formula td:first-child{font-weight:700;white-space:nowrap}
