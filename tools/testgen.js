@@ -1,0 +1,67 @@
+// Runs every generator many times and re-checks each answer with an independent calculation.
+const S = require('./load.js');
+const r3 = 1.7320508075688772, w = 314.1592653589793;
+const check = {
+  prefix: p => p.v * p.k,
+  rect2polar: p => p.askMag ? Math.sqrt(p.r ** 2 + p.x ** 2) : Math.atan(p.x / p.r) * 57.29577951308232,
+  pythag: p => p.ask === 'S' ? Math.sqrt(p.P ** 2 + p.Q ** 2) : p.P / Math.sqrt(p.P ** 2 + p.Q ** 2),
+  ohm: p => p.ask === 'I' ? p.V / p.R : p.V / p.I,
+  power1: p => p.P * 1000 / 230,
+  energy: p => p.P * p.h * p.pence / 100,
+  eff: p => p.out / p.e,
+  parallel: p => 1 / (1 / p.a + 1 / p.b),
+  vdropsimple: p => 230 - p.I * p.R,
+  xl: p => w * p.L / 1000,
+  xc: p => 1e6 / (w * p.C),
+  rlcurrent: p => p.V / Math.sqrt(p.r ** 2 + p.x ** 2),
+  powertri: p => { const s = 0.23 * p.I; return p.ask === 'S' ? s : p.ask === 'P' ? s * p.pf : s * Math.sin(Math.acos(p.pf)); },
+  pfcurrent: p => p.P * 1000 / 230 / p.pf,
+  pfcorr: p => p.P * (Math.sqrt(1 / p.p1 ** 2 - 1) - Math.sqrt(1 / p.p2 ** 2 - 1)),
+  pfcap: p => (p.Q * 1000 / 3) / (w * 160000) * 1e6,
+  threeI: p => (p.out / p.e) * 1000 / (r3 * 400 * p.pf),
+  threeP: p => 3 * (p.V / r3) * p.I * p.pf / 1000,
+  stardelta: p => [p.v * r3, p.v / r3, p.v * r3, p.v / r3][p.k],
+  kva2amps: p => p.kva * 1000 / (r3 * p.V),
+  turns: p => p.ask === 'V2' ? p.V1 * p.N2 / p.N1 : p.I2 * p.V2 / p.V1,
+  txfault: p => p.kva / (r3 * 0.4) / p.z * 100 / 1000,
+  txeff: p => { const o = p.kva * p.x * p.pf; return 100 * o / (o + p.fe + p.cu * p.x ** 2); },
+  syncspeed: p => 120 * p.f / p.p,
+  slip: p => 100 * (1 - p.n / (6000 / p.p)),
+  motorstart: p => p.flc * p.k * p.r,
+  lossratio: p => (p.b / p.a) ** 2,
+  zbase: p => p.Z * p.Sb / p.V ** 2,
+  basechange: p => p.z / 100 * p.Sn / p.So,
+  pufault: p => { const sb = p.kva / 1000; return (p.kva / (r3 * 0.4)) / (sb / p.src + p.z / 100) / 1000; },
+  ttfault: p => 230 / p.t,
+  maxdemand: p => { const t = p.items.reduce((a, x) => a + x[1] * x[2], 0); return p.ask === 'kW' ? t : t * 1000 / (r3 * 400 * p.pf); },
+  derate: p => p.In / p.d,
+  adiabatic: p => p.I * Math.sqrt(p.t) / p.k,
+  vdrop: p => { const v = p.m * p.I * p.L / 1000; return p.pct ? v / 2.3 : v; },
+  vdrop3: p => { const v = p.m * p.I * p.L / 1000; return p.pct ? v / 4 : v; },
+  mcbtrip: p => p.k * p.In,
+  zsmax: p => 218.5 / p.Ia,
+  zscalc: p => p.ze + p.m * p.L * 0.0012,
+  faultcurrent: p => 230 / p.zs,
+  genspeed: p => p.ask === 'n' ? 6000 / p.p : p.p * p.n / 120,
+};
+let bad = 0, n = 0;
+const ranges = {};
+for (const g of S.genList) {
+  if (!check[g.id]) { console.log('NO CHECK for', g.id); bad++; continue; }
+  if (!S.topic(g.topic)) { console.log('bad topic', g.id); bad++; }
+  for (let i = 0; i < 4000; i++) {
+    const x = g.make(S.R); n++;
+    const want = check[g.id](x.p);
+    const ok = isFinite(x.a) && x.a > 0 && Math.abs(x.a - want) <= 1e-9 * Math.abs(want) && x.q && x.steps.length && x.steps.every(s => typeof s === 'string' && !/NaN|undefined|Infinity/.test(s)) && !/NaN|undefined/.test(x.q);
+    // the final step should show the same 3 s.f. answer the checker accepts
+    const shown = S.fmt(x.a, x.sig || 3);
+    const inSteps = x.steps.join(' ').replace(/,/g, '').includes(shown.replace(/,/g, '')) || g.id === 'energy' || g.id === 'prefix' || g.id === 'vdropsimple' || g.id === 'maxdemand';
+    if (!ok || !inSteps) { if (bad < 15) console.log('FAIL', g.id, x.q, x.a, want, x.steps); bad++; }
+    const rg = ranges[g.id] || (ranges[g.id] = [Infinity, -Infinity]); rg[0] = Math.min(rg[0], x.a); rg[1] = Math.max(rg[1], x.a);
+    // 3 s.f. rounding of the true answer must be accepted
+    if (!S.close(+x.a.toPrecision(x.sig || 3), x.a, x.tol)) { if (bad < 15) console.log('ROUNDING REJECTED', g.id, x.a, x.tol); bad++; }
+  }
+}
+for (const k in ranges) console.log(k.padEnd(12), S.fmt(ranges[k][0]), '…', S.fmt(ranges[k][1]));
+console.log(n, 'questions checked,', bad, 'problems');
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,246 @@
+/* Spark question generators: endless practice with fresh numbers and full working.
+   Each make() returns {q, a, unit, steps, p}. p holds the inputs so tests can re-check the answer independently. */
+(function (S) {
+  var f = S.fmt, R = S.R, PI2F = 2 * Math.PI * 50, R3 = Math.sqrt(3);
+  function deg(x) { return x * 180 / Math.PI; }
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+
+  /* ----- Module 0 ----- */
+  g('prefix', 'm0t1', 'Unit prefixes', function () {
+    var c = R.pick([
+      ['transformer rating', 'kVA', 'MVA', 1e-3, function () { return R.pick([315, 500, 800, 1000, 1250, 1600, 2000, 2500]); }],
+      ['fault current', 'A', 'kA', 1e-3, function () { return R.step(1500, 25000, 250); }],
+      ['cable resistance', 'Ω', 'mΩ', 1e3, function () { return R.step(0.005, 0.95, 0.005); }],
+      ['generator output', 'kW', 'MW', 1e-3, function () { return R.step(250, 9500, 50); }],
+      ['RCD trip current', 'A', 'mA', 1e3, function () { return R.pick([0.01, 0.03, 0.1, 0.3, 0.5]); }],
+      ['wind farm output', 'MW', 'GW', 1e-3, function () { return R.step(150, 3500, 50); }]]);
+    var v = c[4](), a = v * c[3];
+    return { q: 'A ' + c[0] + ' is ' + f(v, 4) + ' ' + c[1] + '. What is that in ' + c[2] + '?', a: a, unit: c[2], tol: 0.005,
+      steps: [c[3] > 1 ? '1 ' + c[1] + ' = ' + f(c[3]) + ' ' + c[2] + ', so multiply by ' + f(c[3]) : '1 ' + c[2] + ' = ' + f(1 / c[3]) + ' ' + c[1] + ', so divide by ' + f(1 / c[3]), f(v, 4) + ' → ' + f(a, 4) + ' ' + c[2]], p: { v: v, k: c[3] } };
+  });
+  g('rect2polar', 'm0t1', 'Rectangular to polar', function () {
+    var r = R.int(1, 20), x = R.int(1, 20), mag = Math.hypot(r, x), ang = deg(Math.atan2(x, r)), askMag = R.chance(0.5);
+    return { q: 'Convert Z = ' + r + ' + j' + x + ' Ω to polar form. What is the ' + (askMag ? 'magnitude |Z|?' : 'angle θ in degrees?'), a: askMag ? mag : ang, unit: askMag ? 'Ω' : '°',
+      steps: ['|Z| = √(' + r + '² + ' + x + '²) = √' + (r * r + x * x) + ' = ' + f(mag) + ' Ω', 'θ = tan⁻¹(' + x + ' ÷ ' + r + ') = ' + f(ang) + '°', 'Z = ' + f(mag) + ' ∠ ' + f(ang) + '° Ω'], p: { r: r, x: x, askMag: askMag } };
+  });
+  g('pythag', 'm0t1', 'Power triangle (Pythagoras)', function () {
+    var P = R.step(10, 400, 5), Q = R.step(5, Math.min(300, P * 1.3), 5), S2 = Math.hypot(P, Q);
+    if (R.chance(0.5)) return { q: 'A load uses ' + P + ' kW and ' + Q + ' kvar. What is its apparent power?', a: S2, unit: 'kVA', steps: ['S = √(P² + Q²)', '= √(' + P + '² + ' + Q + '²) = ' + f(S2) + ' kVA'], p: { P: P, Q: Q, ask: 'S' } };
+    return { q: 'A load uses ' + P + ' kW and ' + Q + ' kvar. What is its power factor?', a: P / S2, unit: '', steps: ['S = √(' + P + '² + ' + Q + '²) = ' + f(S2) + ' kVA', 'pf = P ÷ S = ' + P + ' ÷ ' + f(S2) + ' = ' + f(P / S2)], p: { P: P, Q: Q, ask: 'pf' } };
+  });
+  g('ohm', 'm0t2', 'Ohm\u2019s law', function () {
+    if (R.chance(0.5)) {
+      var V = R.pick([230, 230, 400, 110, 24]), Rr = R.step(0.2, 60, 0.1), I = V / Rr;
+      return { q: 'A ' + V + ' V supply is connected across a resistance of ' + f(Rr) + ' Ω. What current flows?', a: I, unit: 'A', steps: ['I = V ÷ R', '= ' + V + ' ÷ ' + f(Rr) + ' = ' + f(I) + ' A'], p: { V: V, R: Rr, ask: 'I' } };
+    }
+    var V2 = 230, I2 = R.step(80, 2000, 10), R2 = V2 / I2;
+    return { q: 'In an earth fault on a 230 V circuit, ' + I2 + ' A flows. What is the total loop impedance? (Treat it as resistance.)', a: R2, unit: 'Ω', steps: ['R = V ÷ I', '= 230 ÷ ' + I2 + ' = ' + f(R2) + ' Ω'], p: { V: V2, I: I2, ask: 'R' } };
+  });
+  g('power1', 'm0t2', 'Current drawn by an appliance', function () {
+    var c = R.pick([['electric shower', 7.5, 10.8, 0.1], ['kettle', 2.2, 3.0, 0.1], ['immersion heater', 2.5, 3.0, 0.5], ['EV charger', 3.6, 7.4, 0.2], ['oven', 2.0, 4.0, 0.1], ['storage heater', 1.5, 3.4, 0.1]]);
+    var P = R.step(c[1], c[2], c[3]), I = P * 1000 / 230;
+    return { q: 'A ' + f(P) + ' kW ' + c[0] + ' runs on 230 V (resistive, pf 1). What current does it draw?', a: I, unit: 'A', steps: ['I = P ÷ V', '= ' + f(P * 1000, 4) + ' ÷ 230 = ' + f(I) + ' A'], p: { P: P } };
+  });
+  g('energy', 'm0t2', 'Energy and running cost', function () {
+    var P = R.step(0.5, 12, 0.5), h = R.step(1, 10, 0.5), p = R.int(18, 34), cost = P * h * p / 100;
+    return { q: 'A ' + f(P) + ' kW load runs for ' + f(h) + ' hours. Electricity costs ' + p + 'p per kWh. What does it cost, in pounds?', a: cost, unit: '£', steps: ['Energy = ' + f(P) + ' kW × ' + f(h) + ' h = ' + f(P * h) + ' kWh', 'Cost = ' + f(P * h) + ' × £' + (p / 100).toFixed(2) + ' = £' + cost.toFixed(2)], p: { P: P, h: h, pence: p } };
+  });
+  g('eff', 'm0t2', 'Efficiency', function () {
+    var out = R.pick([1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75]), e = R.step(0.82, 0.96, 0.01), inp = out / e;
+    return { q: 'A motor delivers ' + out + ' kW at its shaft and is ' + Math.round(e * 100) + '% efficient. What electrical power does it draw?', a: inp, unit: 'kW', steps: ['Input = output ÷ efficiency', '= ' + out + ' ÷ ' + e.toFixed(2) + ' = ' + f(inp) + ' kW'], p: { out: out, e: e } };
+  });
+  g('parallel', 'm0t3', 'Resistances in parallel', function () {
+    var a = R.step(0.02, 2, 0.01), b = R.step(0.02, 2, 0.01), r = a * b / (a + b);
+    return { q: 'Two conductors of ' + f(a) + ' Ω and ' + f(b) + ' Ω are connected in parallel. What is the combined resistance?', a: r, unit: 'Ω', steps: ['R = R₁R₂ ÷ (R₁ + R₂)', '= (' + f(a) + ' × ' + f(b) + ') ÷ (' + f(a) + ' + ' + f(b) + ')', '= ' + f(a * b) + ' ÷ ' + f(a + b) + ' = ' + f(r) + ' Ω'], p: { a: a, b: b } };
+  });
+  g('vdropsimple', 'm0t3', 'Voltage at the load', function () {
+    var I = R.step(5, 60, 1), Rc = R.step(0.05, 0.6, 0.01), d = I * Rc, Vl = 230 - d;
+    return { q: 'A 230 V supply feeds a ' + I + ' A load through cable with a total (there and back) resistance of ' + f(Rc) + ' Ω. What voltage reaches the load?', a: Vl, unit: 'V', tol: 0.005,
+      steps: ['Drop = I × R = ' + I + ' × ' + f(Rc) + ' = ' + f(d) + ' V', 'Load voltage = 230 − ' + f(d) + ' = ' + f(Vl, 4) + ' V', 'Percentage drop = ' + f(d / 230 * 100) + '%'], p: { I: I, R: Rc } };
+  });
+
+  /* ----- Module 1 ----- */
+  g('xl', 'm1t2', 'Inductive reactance', function () {
+    var L = R.step(1, 300, 1), X = PI2F * L / 1000;
+    return { q: 'What is the reactance of a ' + L + ' mH inductor at 50 Hz?', a: X, unit: 'Ω', steps: ['X_L = 2πfL', '= 2π × 50 × ' + f(L / 1000) + ' = 314.16 × ' + f(L / 1000), '= ' + f(X) + ' Ω'], p: { L: L } };
+  });
+  g('xc', 'm1t2', 'Capacitive reactance', function () {
+    var C = R.step(5, 1000, 5), X = 1 / (PI2F * C * 1e-6);
+    return { q: 'What is the reactance of a ' + C + ' µF capacitor at 50 Hz?', a: X, unit: 'Ω', steps: ['X_C = 1 ÷ (2πfC)', '= 1 ÷ (314.16 × ' + C + ' × 10⁻⁶)', '= 1 ÷ ' + f(PI2F * C * 1e-6) + ' = ' + f(X) + ' Ω'], p: { C: C } };
+  });
+  g('rlcurrent', 'm1t2', 'Current in an R-L load', function () {
+    var r = R.step(2, 40, 0.5), x = R.step(1, 30, 0.5), V = R.pick([230, 230, 400]), z = Math.hypot(r, x), I = V / z;
+    return { q: 'A load with R = ' + f(r) + ' Ω and X_L = ' + f(x) + ' Ω is connected to ' + V + ' V, 50 Hz. What current flows?', a: I, unit: 'A', steps: ['|Z| = √(' + f(r) + '² + ' + f(x) + '²) = ' + f(z) + ' Ω', 'I = V ÷ |Z| = ' + V + ' ÷ ' + f(z) + ' = ' + f(I) + ' A', 'Current lags voltage by tan⁻¹(' + f(x) + ' ÷ ' + f(r) + ') = ' + f(deg(Math.atan2(x, r))) + '°'], p: { r: r, x: x, V: V } };
+  });
+  g('powertri', 'm1t3', 'P, Q and S from V, I and pf', function () {
+    var V = 230, I = R.step(2, 60, 1), pf = R.step(0.6, 0.98, 0.01), S2 = V * I / 1000, P = S2 * pf, Q = S2 * Math.sqrt(1 - pf * pf), ask = R.pick(['P', 'Q', 'S']);
+    var base = ['S = V × I = 230 × ' + I + ' = ' + f(S2 * 1000, 4) + ' VA = ' + f(S2) + ' kVA'];
+    if (ask === 'S') return { q: 'A single-phase load draws ' + I + ' A at 230 V with power factor ' + pf.toFixed(2) + ' lagging. What is its apparent power?', a: S2, unit: 'kVA', steps: base, p: { I: I, pf: pf, ask: ask } };
+    if (ask === 'P') return { q: 'A single-phase load draws ' + I + ' A at 230 V with power factor ' + pf.toFixed(2) + ' lagging. What real power does it use?', a: P, unit: 'kW', steps: base.concat(['P = S × pf = ' + f(S2) + ' × ' + pf.toFixed(2) + ' = ' + f(P) + ' kW']), p: { I: I, pf: pf, ask: ask } };
+    return { q: 'A single-phase load draws ' + I + ' A at 230 V with power factor ' + pf.toFixed(2) + ' lagging. What reactive power does it draw?', a: Q, unit: 'kvar', steps: base.concat(['sin φ = √(1 − ' + pf.toFixed(2) + '²) = ' + f(Math.sqrt(1 - pf * pf)), 'Q = S × sin φ = ' + f(S2) + ' × ' + f(Math.sqrt(1 - pf * pf)) + ' = ' + f(Q) + ' kvar']), p: { I: I, pf: pf, ask: ask } };
+  });
+  g('pfcurrent', 'm1t3', 'Current at a given power factor', function () {
+    var P = R.step(1, 20, 0.5), pf = R.step(0.6, 1, 0.05), I = P * 1000 / (230 * pf);
+    return { q: 'A ' + f(P) + ' kW single-phase load on 230 V has a power factor of ' + pf.toFixed(2) + '. What current does it draw?', a: I, unit: 'A', steps: ['I = P ÷ (V × pf)', '= ' + f(P * 1000, 4) + ' ÷ (230 × ' + pf.toFixed(2) + ')', '= ' + f(P * 1000, 4) + ' ÷ ' + f(230 * pf) + ' = ' + f(I) + ' A'], p: { P: P, pf: pf } };
+  });
+  g('pfcorr', 'm1t4', 'Sizing power factor correction', function () {
+    var P = R.step(20, 800, 10), p1 = R.step(0.65, 0.88, 0.01), p2 = R.pick([0.92, 0.95, 0.95, 0.97, 0.98]);
+    var t1 = Math.tan(Math.acos(p1)), t2 = Math.tan(Math.acos(p2)), Qc = P * (t1 - t2);
+    return { q: 'A site takes ' + P + ' kW at a power factor of ' + p1.toFixed(2) + ' lagging. How many kvar of capacitors raise it to ' + p2.toFixed(2) + '?', a: Qc, unit: 'kvar',
+      steps: ['φ₁ = cos⁻¹(' + p1.toFixed(2) + ') = ' + f(deg(Math.acos(p1))) + '°, tan φ₁ = ' + f(t1), 'φ₂ = cos⁻¹(' + p2.toFixed(2) + ') = ' + f(deg(Math.acos(p2))) + '°, tan φ₂ = ' + f(t2), 'Q_c = P × (tan φ₁ − tan φ₂) = ' + P + ' × (' + f(t1) + ' − ' + f(t2) + ')', '= ' + f(Qc) + ' kvar'], p: { P: P, p1: p1, p2: p2 } };
+  });
+  g('pfcap', 'm1t4', 'Capacitance for a PFC bank', function () {
+    var Q = R.pick([10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 100]), C = Q * 1000 / (3 * PI2F * 400 * 400) * 1e6;
+    return { q: 'A ' + Q + ' kvar, 400 V three-phase capacitor bank is connected in delta. What capacitance is needed in each phase, in µF?', a: C, unit: 'µF',
+      steps: ['Each delta capacitor sees the line voltage (400 V) and supplies a third of the kvar: ' + f(Q * 1000 / 3, 4) + ' var', 'C = Q_ph ÷ (2πf × V²) = ' + f(Q * 1000 / 3, 4) + ' ÷ (314.16 × 400²)', '= ' + f(C) + ' µF'], p: { Q: Q } };
+  });
+  g('threeI', 'm1t5', 'Three-phase motor current', function () {
+    var out = R.pick([4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110]), e = R.step(0.86, 0.96, 0.01), pf = R.step(0.78, 0.9, 0.01), inp = out / e, I = inp * 1000 / (R3 * 400 * pf);
+    return { q: 'A ' + out + ' kW motor (shaft output) runs on 400 V three-phase. Efficiency ' + Math.round(e * 100) + '%, power factor ' + pf.toFixed(2) + '. What is the line current?', a: I, unit: 'A',
+      steps: ['Electrical input = ' + out + ' ÷ ' + e.toFixed(2) + ' = ' + f(inp) + ' kW', 'I = P ÷ (√3 × V_L × pf) = ' + f(inp * 1000, 4) + ' ÷ (1.732 × 400 × ' + pf.toFixed(2) + ')', '= ' + f(inp * 1000, 4) + ' ÷ ' + f(R3 * 400 * pf, 4) + ' = ' + f(I) + ' A'], p: { out: out, e: e, pf: pf } };
+  });
+  g('threeP', 'm1t5', 'Three-phase power', function () {
+    var V = R.pick([400, 400, 400, 11000]), I = V === 400 ? R.step(10, 600, 5) : R.step(5, 150, 1), pf = R.step(0.75, 0.98, 0.01), P = R3 * V * I * pf / 1000;
+    return { q: 'A balanced three-phase load draws ' + I + ' A per line at ' + (V === 400 ? '400 V' : '11 kV') + ' with power factor ' + pf.toFixed(2) + '. What real power does it use, in kW?', a: P, unit: 'kW',
+      steps: ['P = √3 × V_L × I_L × pf', '= 1.732 × ' + V + ' × ' + I + ' × ' + pf.toFixed(2), '= ' + f(P * 1000, 4) + ' W = ' + f(P) + ' kW'], p: { V: V, I: I, pf: pf } };
+  });
+  g('stardelta', 'm1t5', 'Star and delta values', function () {
+    var k = R.int(0, 3), v, a, q, st, u;
+    if (k === 0) { v = R.pick([230, 240, 127, 6350, 63500]); a = v * R3; q = 'A star-connected supply has a phase (line-to-neutral) voltage of ' + f(v, 5) + ' V. What is the line voltage?'; st = ['Star: V_L = √3 × V_ph', '= 1.732 × ' + f(v, 5) + ' = ' + f(a) + ' V']; u = 'V'; }
+    else if (k === 1) { v = R.pick([400, 690, 3300, 6600, 11000, 33000]); a = v / R3; q = 'A star-connected system has a line voltage of ' + f(v, 5) + ' V. What is the phase (line-to-neutral) voltage?'; st = ['Star: V_ph = V_L ÷ √3', '= ' + f(v, 5) + ' ÷ 1.732 = ' + f(a) + ' V']; u = 'V'; }
+    else if (k === 2) { v = R.step(2, 200, 1); a = v * R3; q = 'Each winding of a delta-connected motor carries ' + v + ' A. What is the line current?'; st = ['Delta: I_L = √3 × I_ph', '= 1.732 × ' + v + ' = ' + f(a) + ' A']; u = 'A'; }
+    else { v = R.step(2, 300, 1); a = v / R3; q = 'A delta-connected load draws ' + v + ' A in each line. What current flows in each phase winding?'; st = ['Delta: I_ph = I_L ÷ √3', '= ' + v + ' ÷ 1.732 = ' + f(a) + ' A']; u = 'A'; }
+    return { q: q, a: a, unit: u, steps: st, p: { k: k, v: v } };
+  });
+  g('kva2amps', 'm1t5', 'Transformer full-load current', function () {
+    var kva = R.pick([100, 200, 315, 500, 800, 1000, 1250, 1600, 2000]), V = R.pick([400, 400, 11000]), I = kva * 1000 / (R3 * V);
+    return { q: 'What is the full-load current on the ' + (V === 400 ? '400 V' : '11 kV') + ' side of a ' + kva + ' kVA three-phase transformer?', a: I, unit: 'A',
+      steps: ['I = S ÷ (√3 × V_L)', '= ' + f(kva * 1000, 7) + ' ÷ (1.732 × ' + V + ')', '= ' + f(I) + ' A'], p: { kva: kva, V: V } };
+  });
+})(SPARK);
+/* ----- Module 2 ----- */
+(function (S) {
+  var f = S.fmt, R = S.R, R3 = Math.sqrt(3);
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  g('turns', 'm2t1', 'Transformer turns ratio', function () {
+    var c = R.pick([[11000, 433], [11000, 400], [33000, 11000], [6600, 415], [400, 230], [230, 110], [132000, 33000]]), N1 = R.step(200, 3000, 20), r = c[0] / c[1], N2 = Math.round(N1 / r);
+    if (N2 < 2) N2 = 2;
+    if (R.chance(0.5)) { var V2 = c[0] * N2 / N1; return { q: 'A transformer has ' + N1 + ' primary turns and ' + N2 + ' secondary turns. The primary is fed at ' + f(c[0], 6) + ' V. What is the secondary voltage?', a: V2, unit: 'V', steps: ['V₂ = V₁ × N₂ ÷ N₁', '= ' + f(c[0], 6) + ' × ' + N2 + ' ÷ ' + N1 + ' = ' + f(V2) + ' V'], p: { V1: c[0], N1: N1, N2: N2, ask: 'V2' } }; }
+    var I2 = R.step(50, 2000, 10), I1 = I2 * c[1] / c[0];
+    return { q: 'A ' + f(c[0], 6) + ' V / ' + c[1] + ' V transformer supplies ' + I2 + ' A on its secondary. Ignoring losses, what current flows in the primary?', a: I1, unit: 'A', steps: ['I₁ = I₂ × V₂ ÷ V₁', '= ' + I2 + ' × ' + c[1] + ' ÷ ' + f(c[0], 6) + ' = ' + f(I1) + ' A'], p: { V1: c[0], V2: c[1], I2: I2, ask: 'I1' } };
+  });
+  g('txfault', 'm2t1', 'Transformer fault level', function () {
+    var kva = R.pick([200, 315, 500, 800, 1000, 1250, 1600, 2000, 2500]), z = R.pick([4, 4.5, 4.75, 5, 5.5, 6, 6.25]), I = kva * 1000 / (R3 * 400), Isc = I * 100 / z / 1000;
+    return { q: 'A ' + kva + ' kVA, 11 kV / 400 V transformer has an impedance of ' + z + '%. Assuming an infinite upstream source, what is the three-phase fault current at its LV terminals, in kA?', a: Isc, unit: 'kA',
+      steps: ['I_FL = ' + f(kva * 1000, 7) + ' ÷ (√3 × 400) = ' + f(I) + ' A', 'I_sc = I_FL × 100 ÷ Z% = ' + f(I) + ' × 100 ÷ ' + z, '= ' + f(Isc * 1000, 4) + ' A = ' + f(Isc) + ' kA'], p: { kva: kva, z: z } };
+  });
+  g('txeff', 'm2t1', 'Transformer efficiency at part load', function () {
+    var kva = R.pick([500, 800, 1000, 1600]), fe = +(kva * R.step(0.0008, 0.0016, 0.0001)).toFixed(2), cu = +(kva * R.step(0.007, 0.012, 0.0005)).toFixed(1), x = R.pick([0.25, 0.5, 0.75, 1]), pf = R.pick([1, 0.9, 0.85, 0.8]);
+    var out = kva * x * pf, lc = x * x * cu, eta = out / (out + fe + lc) * 100;
+    return { q: 'A ' + kva + ' kVA transformer has ' + fe + ' kW iron loss and ' + cu + ' kW full-load copper loss. What is its efficiency at ' + (x * 100) + '% load, power factor ' + pf + '? (in %)', a: eta, unit: '%', tol: 0.0005,
+      steps: ['Output = ' + x + ' × ' + kva + ' × ' + pf + ' = ' + f(out, 4) + ' kW', 'Copper loss = ' + x + '² × ' + cu + ' = ' + f(lc) + ' kW', 'Total loss = ' + fe + ' + ' + f(lc) + ' = ' + f(fe + lc) + ' kW', 'η = ' + f(out, 4) + ' ÷ (' + f(out, 4) + ' + ' + f(fe + lc) + ') = ' + eta.toFixed(2) + '%'], p: { kva: kva, fe: fe, cu: cu, x: x, pf: pf }, sig: 4 };
+  });
+  g('syncspeed', 'm2t2', 'Synchronous speed', function () {
+    var p = R.pick([2, 4, 6, 8, 10, 12]), fr = R.pick([50, 50, 50, 25, 30, 40, 60]), n = 120 * fr / p;
+    return { q: 'What is the synchronous speed of a ' + p + '-pole induction motor fed at ' + fr + ' Hz' + (fr !== 50 ? ' (from a variable speed drive)' : '') + '?', a: n, unit: 'rpm', steps: ['n_s = 120 × f ÷ p', '= 120 × ' + fr + ' ÷ ' + p + ' = ' + f(n, 4) + ' rpm'], p: { p: p, f: fr } };
+  });
+  g('slip', 'm2t2', 'Motor slip', function () {
+    var p = R.pick([2, 4, 6, 8]), ns = 6000 / p, s = R.step(0.01, 0.06, 0.005), n = Math.round(ns * (1 - s)), sl = (ns - n) / ns * 100;
+    return { q: 'A ' + p + '-pole motor on 50 Hz runs at ' + n + ' rpm. What is its slip, in %?', a: sl, unit: '%', steps: ['n_s = 120 × 50 ÷ ' + p + ' = ' + ns + ' rpm', 's = (' + ns + ' − ' + n + ') ÷ ' + ns + ' = ' + f(sl / 100) + ' = ' + f(sl) + '%'], p: { p: p, n: n } };
+  });
+  g('motorstart', 'm2t2', 'Motor starting current', function () {
+    var flc = R.step(8, 250, 1), m = R.pick([['DOL', 7, 1], ['DOL', 6, 1], ['DOL', 8, 1], ['star-delta', 7, 1 / 3], ['star-delta', 6, 1 / 3]]), I = flc * m[1] * m[2];
+    return { q: 'A motor has a full-load current of ' + flc + ' A and draws ' + m[1] + ' × FLC when started direct-on-line. Estimate its starting current ' + (m[0] === 'DOL' ? 'when started DOL.' : 'if a star-delta starter is used instead.'), a: I, unit: 'A',
+      steps: ['DOL starting current = ' + m[1] + ' × ' + flc + ' = ' + f(flc * m[1]) + ' A'].concat(m[0] === 'DOL' ? [] : ['Star-delta cuts line current to about 1/3 of DOL', f(flc * m[1]) + ' ÷ 3 = ' + f(I) + ' A']), p: { flc: flc, k: m[1], r: m[2] } };
+  });
+  g('genspeed', 'm2t3', 'Generator speed and frequency', function () {
+    var p = R.pick([2, 4, 6, 8, 12, 16, 24, 40]);
+    if (R.chance(0.5)) { var n = 6000 / p; return { q: 'At what speed must a ' + p + '-pole synchronous generator turn to produce 50 Hz?', a: n, unit: 'rpm', steps: ['n = 120 × f ÷ p', '= 120 × 50 ÷ ' + p + ' = ' + f(n, 4) + ' rpm'], p: { p: p, ask: 'n' } }; }
+    var n2 = Math.round(6000 / p * R.step(0.97, 1.02, 0.005)), fr = p * n2 / 120;
+    return { q: 'A ' + p + '-pole generator turns at ' + n2 + ' rpm. What frequency does it produce?', a: fr, unit: 'Hz', tol: 0.002, sig: 4, steps: ['f = p × n ÷ 120', '= ' + p + ' × ' + n2 + ' ÷ 120 = ' + f(fr, 4) + ' Hz'], p: { p: p, n: n2, ask: 'f' } };
+  });
+})(SPARK);
+/* ----- Module 3 ----- */
+(function (S) {
+  var f = S.fmt, R = S.R, R3 = Math.sqrt(3);
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  g('lossratio', 'm3t1', 'Losses at different voltages', function () {
+    var v = R.pick([[400, 11000], [11000, 33000], [400, 6600], [33000, 132000], [11000, 132000], [6600, 11000]]), ratio = Math.pow(v[1] / v[0], 2);
+    return { q: 'The same power is sent over the same conductors at ' + f(v[0], 6) + ' V and then at ' + f(v[1], 6) + ' V (same power factor). How many times bigger are the I²R losses at ' + f(v[0], 6) + ' V?', a: ratio, unit: '×',
+      steps: ['Current ∝ 1 ÷ V, so loss ∝ 1 ÷ V²', 'Ratio = (' + f(v[1], 6) + ' ÷ ' + f(v[0], 6) + ')² = ' + f(v[1] / v[0]) + '² = ' + f(ratio)], p: { a: v[0], b: v[1] } };
+  });
+  g('zbase', 'm3t2', 'Ohms to per-unit', function () {
+    var V = R.pick([0.4, 3.3, 6.6, 11, 33, 132]), Sb = R.pick([1, 10, 100]), zb = V * V / Sb, Z = +(zb * R.step(0.02, 1.5, 0.01)).toPrecision(2), pu = Z / zb;
+    return { q: 'A ' + V + ' kV circuit has an impedance of ' + f(Z) + ' Ω. What is that in per-unit on a ' + Sb + ' MVA base?', a: pu, unit: 'pu', steps: ['Z_base = V² ÷ S = ' + V + '² ÷ ' + Sb + ' = ' + f(zb, 4) + ' Ω', 'Z_pu = ' + f(Z) + ' ÷ ' + f(zb, 4) + ' = ' + f(pu) + ' pu'], p: { V: V, Sb: Sb, Z: Z } };
+  });
+  g('basechange', 'm3t2', 'Change of base', function () {
+    var So = R.pick([0.5, 0.8, 1, 1.6, 2, 5, 10, 20, 40]), z = R.pick([4, 4.75, 5, 6, 6.25, 8, 10, 12.5]), Sn = R.pick([1, 10, 100]), zn = z / 100 * Sn / So;
+    return { q: 'A ' + f(So) + ' MVA transformer has an impedance of ' + z + '% on its own rating. What is its impedance in per-unit on a ' + Sn + ' MVA base?', a: zn, unit: 'pu', steps: ['Z_old = ' + f(z / 100, 4) + ' pu on ' + f(So) + ' MVA', 'Z_new = Z_old × (S_new ÷ S_old) = ' + f(z / 100, 4) + ' × (' + Sn + ' ÷ ' + f(So) + ')', '= ' + f(zn) + ' pu'], p: { So: So, z: z, Sn: Sn } };
+  });
+  g('pufault', 'm3t2', 'Fault level with per-unit', function () {
+    var src = R.pick([150, 200, 250, 300, 350, 500]), kva = R.pick([500, 800, 1000, 1250, 1600, 2000]), z = R.pick([4.75, 5, 5.5, 6]), Sb = kva / 1000;
+    var zs = Sb / src, zt = z / 100, zt2 = zs + zt, Ib = kva * 1000 / (R3 * 400), If = Ib / zt2 / 1000;
+    return { q: 'An 11 kV network with a fault level of ' + src + ' MVA feeds a ' + kva + ' kVA, 11/0.4 kV transformer with ' + z + '% impedance. Using a ' + f(Sb) + ' MVA base and adding impedances directly, what is the fault current at the 400 V terminals, in kA?', a: If, unit: 'kA',
+      steps: ['Source: Z = ' + f(Sb) + ' ÷ ' + src + ' = ' + f(zs, 4) + ' pu', 'Transformer: Z = ' + f(zt, 4) + ' pu', 'Total = ' + f(zt2, 4) + ' pu', 'I_base at 400 V = ' + f(kva * 1000, 7) + ' ÷ (√3 × 400) = ' + f(Ib) + ' A', 'I_f = ' + f(Ib) + ' ÷ ' + f(zt2, 4) + ' = ' + f(If * 1000, 4) + ' A = ' + f(If) + ' kA'], p: { src: src, kva: kva, z: z } };
+  });
+  g('ttfault', 'm3t3', 'Earth fault current in a TT system', function () {
+    var Ra = R.step(10, 200, 5), Ze = R.step(0.3, 1.5, 0.1), r12 = R.step(0.2, 1.2, 0.05), tot = Ra + Ze + r12, I = 230 / tot;
+    return { q: 'In a TT installation the earth electrode resistance is ' + Ra + ' Ω. The rest of the loop (supply, line conductor and protective conductor) adds ' + f(Ze + r12) + ' Ω. What earth fault current flows at 230 V?', a: I, unit: 'A',
+      steps: ['Total loop = ' + Ra + ' + ' + f(Ze + r12) + ' = ' + f(tot, 4) + ' Ω', 'I = 230 ÷ ' + f(tot, 4) + ' = ' + f(I) + ' A', 'Far too small to trip an MCB quickly, so an RCD is needed'], p: { t: tot } };
+  });
+})(SPARK);
+/* ----- Module 4 ----- */
+(function (S) {
+  var f = S.fmt, R = S.R, R3 = Math.sqrt(3);
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  g('maxdemand', 'm4t2', 'Maximum demand with diversity', function () {
+    var items = S.shuffle([['lighting', R.step(5, 40, 1), R.pick([0.9, 0.9, 1])], ['small power', R.step(10, 120, 5), R.pick([0.4, 0.5, 0.6])], ['HVAC', R.step(20, 200, 5), R.pick([0.7, 0.8, 0.9])], ['kitchen', R.step(10, 60, 5), R.pick([0.5, 0.6, 0.7])], ['lifts', R.step(10, 45, 5), R.pick([0.5, 0.6])]]).slice(0, R.int(3, 4));
+    var tot = 0, st = []; items.forEach(function (x) { var v = x[1] * x[2]; tot += v; st.push(x[0] + ': ' + x[1] + ' × ' + x[2] + ' = ' + f(v) + ' kW'); });
+    var pf = R.pick([0.85, 0.9, 0.95]), askI = R.chance(0.5), I = tot * 1000 / (R3 * 400 * pf);
+    var desc = items.map(function (x) { return x[0] + ' ' + x[1] + ' kW (factor ' + x[2] + ')'; }).join(', ');
+    st.push('Maximum demand = ' + f(tot, 4) + ' kW');
+    if (!askI) return { q: 'A building has: ' + desc + '. What is the estimated maximum demand in kW?', a: tot, unit: 'kW', steps: st, p: { items: items, ask: 'kW' } };
+    st.push('kVA = ' + f(tot, 4) + ' ÷ ' + pf + ' = ' + f(tot / pf) + ' kVA', 'I = ' + f(tot / pf * 1000, 4) + ' ÷ (√3 × 400) = ' + f(I) + ' A');
+    return { q: 'A building has: ' + desc + '. At 400 V three-phase and power factor ' + pf + ', what is the maximum demand current per phase?', a: I, unit: 'A', steps: st, p: { items: items, pf: pf, ask: 'I' } };
+  });
+  g('derate', 'm4t3', 'Cable derating', function () {
+    var In = R.pick([16, 20, 25, 32, 40, 50, 63, 80, 100, 125]), ca = R.pick([1, 0.94, 0.87, 0.79]), cg = R.pick([1, 0.8, 0.7, 0.65, 0.57, 0.5]), ci = R.pick([1, 1, 1, 0.5]), cc = R.pick([1, 1, 1, 0.9]), d = ca * cg * ci * cc, It = In / d;
+    var parts = []; if (ca !== 1) parts.push('ambient C_a = ' + ca); if (cg !== 1) parts.push('grouping C_g = ' + cg); if (ci !== 1) parts.push('thermal insulation C_i = ' + ci); if (cc !== 1) parts.push('buried in ground C_c = ' + cc);
+    if (!parts.length) { cg = 0.7; d = cg; It = In / d; parts.push('grouping C_g = 0.7'); }
+    return { q: 'A circuit is protected by a ' + In + ' A MCB. Correction factors: ' + parts.join(', ') + '. What minimum tabulated current rating (I_t) must the cable have?', a: It, unit: 'A',
+      steps: ['I_t ≥ I_n ÷ (product of factors)', 'Product = ' + parts.map(function (x) { return x.split('= ')[1]; }).join(' × ') + ' = ' + f(d, 4), 'I_t ≥ ' + In + ' ÷ ' + f(d, 4) + ' = ' + f(It) + ' A'], p: { In: In, d: d } };
+  });
+  g('adiabatic', 'm4t3', 'Adiabatic check (fault withstand)', function () {
+    var I = R.step(300, 6000, 50), t = R.pick([0.01, 0.02, 0.04, 0.1, 0.2, 0.4, 1, 5]), k = R.pick([[115, 'copper / PVC'], [143, 'copper / XLPE'], [76, 'aluminium / PVC']]), Smin = Math.sqrt(I * I * t) / k[0];
+    return { q: 'A conductor (' + k[1] + ', k = ' + k[0] + ') must carry a fault current of ' + I + ' A for ' + t + ' s. What is the minimum cross-sectional area?', a: Smin, unit: 'mm²',
+      steps: ['S = √(I²t) ÷ k', 'I²t = ' + I + '² × ' + t + ' = ' + f(I * I * t, 4) + ' A²s', '√ = ' + f(Math.sqrt(I * I * t), 4), 'S = ' + f(Math.sqrt(I * I * t), 4) + ' ÷ ' + k[0] + ' = ' + f(Smin) + ' mm² (then pick the next standard size up)'], p: { I: I, t: t, k: k[0] } };
+  });
+  g('vdrop', 'm4t4', 'Voltage drop (single-phase)', function () {
+    var c = R.pick([[1.5, 29], [2.5, 18], [4, 11], [6, 7.3], [10, 4.4], [16, 2.8]]), I = R.step(4, c[0] * 7, 1), L = R.step(5, 60, 1), vd = c[1] * I * L / 1000, pct = vd / 230 * 100, askPct = R.chance(0.4);
+    var st = ['VD = mV/A/m × I × L ÷ 1000 = ' + c[1] + ' × ' + I + ' × ' + L + ' ÷ 1000 = ' + f(vd) + ' V', 'As a percentage: ' + f(vd) + ' ÷ 230 × 100 = ' + f(pct) + '% (' + (pct <= 3 ? 'within 3% and 5%' : pct <= 5 ? 'within 5% but over the 3% lighting guide' : 'over 5%: choose a bigger cable') + ')'];
+    return { q: 'A ' + c[0] + ' mm² single-phase cable (' + c[1] + ' mV/A/m) carries ' + I + ' A over ' + L + ' m. What is the voltage drop' + (askPct ? ' as a percentage of 230 V?' : ', in volts?'), a: askPct ? pct : vd, unit: askPct ? '%' : 'V', steps: st, p: { m: c[1], I: I, L: L, pct: askPct } };
+  });
+  g('vdrop3', 'm4t4', 'Voltage drop (three-phase)', function () {
+    var c = R.pick([[16, 2.4], [25, 1.5], [35, 1.1], [50, 0.81], [70, 0.57], [95, 0.42], [120, 0.35], [185, 0.25]]), I = R.step(20, c[0] * 3.2, 5), L = R.step(10, 150, 5), vd = c[1] * I * L / 1000, pct = vd / 400 * 100, askPct = R.chance(0.5);
+    return { q: 'A three-phase sub-main (' + c[0] + ' mm², ' + c[1] + ' mV/A/m) carries ' + I + ' A over ' + L + ' m. What is the voltage drop' + (askPct ? ' as a percentage of 400 V?' : ', in volts?'), a: askPct ? pct : vd, unit: askPct ? '%' : 'V',
+      steps: ['VD = ' + c[1] + ' × ' + I + ' × ' + L + ' ÷ 1000 = ' + f(vd) + ' V (line to line)', 'Percentage = ' + f(vd) + ' ÷ 400 × 100 = ' + f(pct) + '%'], p: { m: c[1], I: I, L: L, pct: askPct } };
+  });
+  g('mcbtrip', 'm4t5', 'MCB instant trip current', function () {
+    var t = R.pick([['B', 5], ['C', 10], ['D', 20]]), In = R.pick([6, 10, 16, 20, 25, 32, 40, 50, 63]), Ia = t[1] * In;
+    return { q: 'What fault current is needed to guarantee instant (magnetic) tripping of a ' + In + ' A Type ' + t[0] + ' MCB?', a: Ia, unit: 'A', steps: ['Type ' + t[0] + ' trips instantly at up to ' + t[1] + ' × I_n', t[1] + ' × ' + In + ' = ' + Ia + ' A'], p: { k: t[1], In: In } };
+  });
+  g('zsmax', 'm4t6', 'Maximum Zs for an MCB', function () {
+    var t = R.pick([['B', 5], ['C', 10], ['D', 20]]), In = R.pick([6, 10, 16, 20, 25, 32, 40, 50, 63]), Ia = t[1] * In, z = 0.95 * 230 / Ia;
+    return { q: 'Using Z_s(max) = C_min × U₀ ÷ I_a, what is the maximum earth fault loop impedance for a ' + In + ' A Type ' + t[0] + ' MCB on a 230 V TN system?', a: z, unit: 'Ω',
+      steps: ['I_a = ' + t[1] + ' × ' + In + ' = ' + Ia + ' A', 'Z_s max = 0.95 × 230 ÷ ' + Ia + ' = ' + f(z) + ' Ω'], p: { Ia: Ia } };
+  });
+  g('zscalc', 'm4t6', 'Calculating Zs from cable data', function () {
+    var c = R.pick([['1.5/1.0', 30.20], ['2.5/1.5', 19.51], ['4.0/1.5', 16.71], ['6.0/2.5', 10.49], ['10/4.0', 6.44]]), L = R.step(5, 45, 1), ze = R.pick([0.35, 0.35, 0.8, 0.2, 0.25, 0.5]), r = c[1] * L / 1000 * 1.2, zs = ze + r;
+    return { q: 'A circuit uses ' + c[0] + ' mm² cable (R₁ + R₂ = ' + c[1].toFixed(2) + ' mΩ/m at 20 °C), ' + L + ' m long. Z_e = ' + ze + ' Ω. Using a 1.20 temperature factor, what is Z_s?', a: zs, unit: 'Ω',
+      steps: ['R₁ + R₂ = ' + c[1].toFixed(2) + ' × ' + L + ' ÷ 1000 × 1.20 = ' + f(r) + ' Ω', 'Z_s = Z_e + (R₁ + R₂) = ' + ze + ' + ' + f(r) + ' = ' + f(zs) + ' Ω'], p: { m: c[1], L: L, ze: ze } };
+  });
+  g('faultcurrent', 'm4t6', 'Earth fault current from Zs', function () {
+    var zs = R.step(0.1, 2.5, 0.01), I = 230 / zs;
+    return { q: 'A circuit has an earth fault loop impedance of ' + f(zs) + ' Ω on a 230 V supply. What earth fault current flows?', a: I, unit: 'A', steps: ['I_f = U₀ ÷ Z_s', '= 230 ÷ ' + f(zs) + ' = ' + f(I) + ' A'], p: { zs: zs } };
+  });
+})(SPARK);

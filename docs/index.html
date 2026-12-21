@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1240e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spark">
+<title>Spark: power engineering</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/learn"><span class="bolt" aria-hidden="true"></span>Spark</a>
+  <span id="streak" class="streak"></span>
+  <a class="gear" href="#/settings" aria-label="Settings and backup">⚙</a>
+</header>
+<div id="update" class="update" hidden><span>A new version of Spark is ready.</span><button id="reload" type="button">Update</button></div>
+<main id="view" tabindex="-1"></main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#/learn" data-tab="learn"><span class="ti">📖</span>Learn</a>
+  <a href="#/practise" data-tab="practise"><span class="ti">∑</span>Practise</a>
+  <a href="#/quiz" data-tab="quiz"><span class="ti">✓</span>Quiz</a>
+  <a href="#/exam" data-tab="exam"><span class="ti">⏱</span>Exam</a>
+  <a href="#/review" data-tab="review"><span class="ti">↻</span>Review</a>
+</nav>
+<noscript>Spark needs JavaScript turned on.</noscript>
+<script src="core.js"></script>
+<script src="gen.js"></script>
+<script src="content/m0.js"></script>
+<script src="content/m1.js"></script>
+<script src="content/m2.js"></script>
+<script src="content/m3.js"></script>
+<script src="content/m4.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
