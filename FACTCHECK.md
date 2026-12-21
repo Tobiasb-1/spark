@@ -58,6 +58,28 @@ Everything else, including all worked examples (recalculated), all quiz answers 
 - GB peak demand: NESO reports margins, not a single peak figure, so "very roughly 45 GW" is an approximation.
 - ENA EREC S36 hot-site threshold: 430 V is widely used, but the exact rule depends on the case, so the lesson says to check the current issue.
 
-### Held back
+## Batch 3 (v0.7.0, December 2026)
 
-- Batch 3 (`drafts/m11.js`: data centres, ATEX, motors and drives, rail, lighting and fire overviews) is not in the app yet. It will be fact-checked the same way before it is added.
+New lessons: Module 10 Specialist sectors (data centres, hazardous areas, motors and drives, rail, lighting and fire overviews) and Module 11 Design practice (design software, drawings and documents, specifications and commissioning). Checked the same way as above before being added.
+
+### Fixed before release
+
+| Where | Was (draft) | Now | Source |
+|---|---|---|---|
+| Data centres: PUE | "Modern sites aim for about 1.2 to 1.4" | New sites aim for 1.2 to 1.4; the industry average is nearer 1.5 to 1.6 | Uptime Institute survey |
+| Data centres: Tier table | Availability % shown as Tier definitions | Labelled "often-quoted"; notes Uptime now defines tiers by design, not by % | Uptime Institute Tier Standard |
+| Motors and drives recap | IE4 for all 75 to 200 kW | Most 2-, 4- and 6-pole motors | GB Ecodesign Regulations 2021 |
+| Rail | 25 kV supplied from 132 or 400 kV | 132, 275 or 400 kV | Network Rail feeder arrangements |
+
+### Recalculated
+
+Every worked example and mock results screen was recalculated by hand: voltage drops from BS 7671 mV/A/m values (1.5 mm² 29, 2.5 mm² 18, 4 mm² 11, 6 mm² 7.3), Zs from R₁ + R₂ (mΩ/m at 20 °C) × 1.2, maximum Zs from Table 41.3 (B6 7.28, B16 2.73, B20 2.19, B32 1.37, C32 0.68 Ω), transformer full-load and fault currents, affinity law and soft-starter torque examples, the lumen method and N+1 module counts. The five new generators (nplus1, pue, affinity, softtorque, lumen) are each checked 4,000 times by `tools/testgen.js` against independent formulas.
+
+### Key facts confirmed
+
+IEC 62040-3 VFI; zone, category and EPL mapping; DSEAR 2002; BS EN 60079-10-1/-10-2/-14/-17; gas groups and T classes (T1 450 °C to T6 85 °C); star-delta about 1/3; torque ∝ V²; BS EN 61439-2 forms of separation; UK traction systems (25 kV AC, 750 V DC, 630 V DC four-rail); BS EN 12464-1 (offices 500 lux); BS 5266-1 (1 lux escape route centre line, 0.5 lux open areas, usually 3 h); BS 5839-1 categories; BS 8519; Regulation 433.1.1 (I_b ≤ I_n ≤ I_z); Regulation 411.3.3 (30 mA RCDs for sockets up to 32 A); IEC 60909 c_max = 1.1 at LV with +10% tolerance; BS 7671 Table 64 insulation test voltages; 300 ms RCD trip at IΔn; RIBA Plan of Work 2020 stage names; Building Safety Act designer duties from October 2023.
+
+### Notes
+
+- Mock software screens are labelled in the app as mock-ups made for Spark. Their numbers are made up but internally consistent and recalculated.
+- The cable schedule "spot the mistake" gives I_z as already-derated scenario data, so it does not depend on any one BS 7671 rating table.

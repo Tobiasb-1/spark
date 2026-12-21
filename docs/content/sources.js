@@ -46,6 +46,14 @@
     m10t2: ['ENA TS 41-24 (substation earthing) and BS EN 50522', 'SP Energy Networks EART-03-003 (combining HV and LV earths)', 'ENA EREC S36 (telecoms hot sites)'],
     m10t3: ['ENA EREC G5 issue 5 (harmonics)', 'ENA EREC P28 (flicker) and P29 (unbalance)', 'BS EN 61000-3-2 and 61000-3-12'],
     m10t4: ['IEEE 1584-2018 (arc flash calculation)', 'NFPA 70E (PPE categories)', EAWR + ' (Regulation 14)', 'IEC 62271-200 and IEC TR 61641'],
-    m10t5: ['BS EN 62305 parts 1 to 4 (lightning protection)', BS7671 + ': Section 443 and Section 534 (surge protection)']
+    m10t5: ['BS EN 62305 parts 1 to 4 (lightning protection)', BS7671 + ': Section 443 and Section 534 (surge protection)'],
+    m11t1: ['IEC 62040-3 (UPS performance classes, VFI)', 'Uptime Institute Tier Standard: Topology', 'The Green Grid / ISO/IEC 30134-2 (PUE)', 'Uptime Institute Global Data Center Survey (industry PUE)'],
+    m11t2: ['DSEAR 2002 and HSE guidance', 'BS EN IEC 60079-0, -10-1, -10-2, -14 and -17 (explosive atmospheres)', 'UKEX / ATEX equipment regulations'],
+    m11t3: ['IEC 60034-30-1 and GB Ecodesign Regulations 2021 (motor efficiency)', 'BS EN 61439-2 (switchgear assemblies, forms of separation)', 'IEC 60947-4-1 (overload trip classes)', 'Schneider Electric Electrical Installation Guide (motor starting, VSDs)'],
+    m11t4: ['Network Rail and RSSB guidance (25 kV AC, 750 V DC)', 'Transport for London (Underground traction supply)', 'BS EN 50122 (rail earthing, bonding and stray current)'],
+    m11t5: ['BS EN 12464-1 (workplace lighting levels)', 'BS 5266-1 and BS EN 1838 (emergency lighting)', 'BS 5839-1 and BS 5839-6 (fire detection and alarm)', BS7671 + ': Chapter 56 (safety services)', 'BS 8519 (fire-resistant cables for life safety)'],
+    m12t1: [BS7671 + ': Appendix 4 (voltage drop, mV/A/m) and Table 41.3 (maximum Zs)', 'IET On-Site Guide (R1 + R2 values and the 1.2 temperature factor)', IEC60909 + ' (voltage factor c)', ESQCR + ' (11 kV limits)', 'Software makers’ websites (Amtech, ETAP, DIgSILENT, TNEI IPSA, DIALux)'],
+    m12t2: [BS7671 + ': Regulations 433.1.1 (I_b ≤ I_n ≤ I_z) and 411.3.3 (socket RCDs)', 'CDM Regulations 2015 (designer duties)', 'IEC 60076 (transformer ratings)'],
+    m12t3: ['RIBA Plan of Work 2020', 'CDM Regulations 2015 and Building Safety Act 2022', BS7671 + ': Part 6 (inspection and testing, Table 64)', 'IET Guidance Note 3 (inspection and testing)', 'NBS (specifications)']
   });
 })(SPARK);

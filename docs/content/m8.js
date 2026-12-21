@@ -1,5 +1,5 @@
 /* Module 8: Working safely, regulations and getting the job */
-SPARK.addModule({ id: 'm8', n: 10, title: 'Working safely and getting the job', blurb: 'The law, BS 7671\u2019s structure, safe isolation, and how to land a UK power design role.' });
+SPARK.addModule({ id: 'm8', n: 12, title: 'Working safely and getting the job', blurb: 'The law, BS 7671\u2019s structure, safe isolation, and how to land a UK power design role.' });
 
 SPARK.addTopic({
   id: 'm8t1', mod: 'm8', title: 'Regulations, BS 7671 and safe isolation', mins: 14,

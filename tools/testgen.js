@@ -65,6 +65,11 @@ const check = {
   hres: p => Math.sqrt(1000 * p.Ssc / p.Qk),
   triplen: p => p.I3 * 3,
   arct: p => p.E1 / p.t1 * p.t2,
+  nplus1: p => { let n = 0; while (n * p.m < p.L) n++; return n + 1; },
+  pue: p => p.tot / p.it,
+  affinity: p => p.P * (p.k / 100) * (p.k / 100) * (p.k / 100),
+  softtorque: p => p.T * (p.v / 100) * (p.v / 100),
+  lumen: p => p.N * p.phi * p.UF * p.MF / (p.w * p.l),
   genspeed: p => p.ask === 'n' ? 6000 / p.p : p.p * p.n / 120,
 };
 let bad = 0, n = 0;

@@ -25,18 +25,19 @@ SPARK.addTopic({
       { ul: ['Servers usually have **two power supplies**, fed from separate A and B paths, so a whole path can fail or be maintained.', '**Concurrently maintainable** means any part can be taken out for maintenance without stopping the IT load.'] }
     ] },
     { t: 'Tiers and efficiency', b: [
-      { tbl: { head: ['Uptime Institute Tier', 'Key idea', 'Rough availability'], rows: [
+      { tbl: { head: ['Uptime Institute Tier', 'Key idea', 'Often-quoted availability'], rows: [
         ['Tier I', 'Basic capacity, single path, no redundancy', '99.671%'],
         ['Tier II', 'Redundant components (N+1), single path', '99.741%'],
         ['Tier III', 'Concurrently maintainable: multiple paths, one active', '99.982%'],
         ['Tier IV', 'Fault tolerant: survives any single failure', '99.995%']] } },
-      { f: 'PUE = total facility energy ÷ IT equipment energy', note: 'Power usage effectiveness. 1.0 would be perfect (no cooling or losses). Modern sites aim for about 1.2 to 1.4.' },
+      { p: 'The availability figures are the ones commonly quoted from an older Uptime Institute paper. The Uptime Institute now defines tiers by design (redundancy and maintainability), not by a percentage.' },
+      { f: 'PUE = total facility energy ÷ IT equipment energy', note: 'Power usage effectiveness. 1.0 would be perfect (no cooling or losses). New sites aim for about 1.2 to 1.4; the industry average is nearer 1.5 to 1.6.' },
       { ex: { q: 'A site uses 13,000 MWh a year, of which the IT equipment uses 10,000 MWh. Find the PUE.', s: ['PUE = 13,000 ÷ 10,000'], a: '1.3' } },
       { job: 'Data centre electrical design is a big UK growth area: HV intake substations, generator farms, UPS and PDU design, discrimination studies, arc flash studies and commissioning.' },
       { check: { q: 'A 2N system means...', o: ['one spare unit', 'two complete independent systems', 'two times the voltage', 'no redundancy'], a: 1, why: 'Each of the A and B systems can carry the full load alone.' } }
     ] }
   ],
-  recap: ['Grid → transformer → switchboard → UPS → PDU → racks; generator as backup.', 'UPS bridges the gap until the generator takes over (about 10 to 15 s).', 'Online double conversion UPS: no break (VFI).', 'N+1 one spare; 2N full duplicate; 2N+1 both.', 'Tiers I to IV; Tier III concurrently maintainable; Tier IV fault tolerant.', 'PUE = total ÷ IT energy; good sites about 1.2 to 1.4.'],
+  recap: ['Grid → transformer → switchboard → UPS → PDU → racks; generator as backup.', 'UPS bridges the gap until the generator takes over (about 10 to 15 s).', 'Online double conversion UPS: no break (VFI).', 'N+1 one spare; 2N full duplicate; 2N+1 both.', 'Tiers I to IV; Tier III concurrently maintainable; Tier IV fault tolerant.', 'PUE = total ÷ IT energy; new sites aim for about 1.2 to 1.4.'],
   quiz: [
     { q: 'Which UPS type gives no break at all when the mains fails?', o: ['Offline', 'Line-interactive', 'Online double conversion', 'None'], a: 2, why: 'The load always runs from the inverter.' },
     { q: 'An IT load of 1,100 kW with 500 kW modules. How many for N+1?', o: ['3', '4', '5', '6'], a: 1, why: '1,100 ÷ 500 = 2.2 → 3; N+1 = 4.' },
@@ -122,12 +123,12 @@ SPARK.addTopic({
       { check: { q: 'A pump at 70% speed uses roughly what fraction of full-speed power?', o: ['70%', '49%', '34%', '10%'], a: 2, why: '0.7³ = 0.343.' } }
     ] }
   ],
-  recap: ['DOL 6 to 8 × FLC; star-delta about 1/3; soft starter reduced voltage; VSD about 1 to 1.5 × FLC.', 'Torque ∝ V²: soft starters reduce torque a lot.', 'Affinity laws: flow ∝ n, pressure ∝ n², power ∝ n³.', 'VSDs save most on fans and pumps (variable torque).', 'IE3 minimum for most new motors; IE4 for 75 to 200 kW.', 'MCCs to BS EN 61439-2; Forms 1 to 4.', 'Drive issues: harmonics, dv/dt, bearing currents, EMC.'],
+  recap: ['DOL 6 to 8 × FLC; star-delta about 1/3; soft starter reduced voltage; VSD about 1 to 1.5 × FLC.', 'Torque ∝ V²: soft starters reduce torque a lot.', 'Affinity laws: flow ∝ n, pressure ∝ n², power ∝ n³.', 'VSDs save most on fans and pumps (variable torque).', 'IE3 minimum for most new motors; IE4 for most 2-, 4- and 6-pole motors from 75 to 200 kW.', 'MCCs to BS EN 61439-2; Forms 1 to 4.', 'Drive issues: harmonics, dv/dt, bearing currents, EMC.'],
   quiz: [
     { q: 'A soft starter starts a motor at 60% voltage. Starting torque compared with DOL is about...', o: ['60%', '36%', '20%', '100%'], a: 1, why: 'Torque ∝ V²: 0.6² = 0.36.' },
     { q: 'Which starting method also gives speed control?', o: ['DOL', 'Star-delta', 'Soft starter', 'VSD'], a: 3, why: 'Soft starters only control the start and stop.' },
     { q: 'For a fan, power varies with speed to the power of...', o: ['1', '2', '3', '0.5'], a: 2, why: 'Affinity laws: power ∝ speed³.' },
-    { q: 'A 22 kW pump is slowed to 90% speed. Approximate power?', o: ['19.8 kW', '17.8 kW', '16.0 kW', '22 kW'], a: 2, why: '22 × 0.9³ = 22 × 0.729 = 16.0 kW.' },
+    { s: 'Fans and pumps: the affinity laws', q: 'A 22 kW pump is slowed to 90% speed. Approximate power?', o: ['19.8 kW', '17.8 kW', '16.0 kW', '22 kW'], a: 2, why: '22 × 0.9³ = 22 × 0.729 = 16.0 kW.' },
     { q: 'A conveyor is a...', o: ['variable torque load', 'constant torque load', 'zero torque load', 'generator'], a: 1, why: 'Power falls only in proportion to speed.' },
     { q: 'MCCs are built to...', o: ['BS EN 61439-2', 'BS 5266', 'G98', 'BS EN 62305'], a: 0, why: 'The low-voltage switchgear assemblies standard.' },
     { q: 'Form 4 separation in an MCC means...', o: ['no separation', 'the highest level of separation between busbars, units and terminals', 'IP rating 4', 'four motors only'], a: 1, why: 'It allows safe work on one unit while others stay live.' },
@@ -147,7 +148,7 @@ SPARK.addTopic({
         ['25 kV AC 50 Hz overhead line (OLE)', 'Main lines (West Coast, East Coast, Great Western and others)', 'Few feeder stations, high voltage means low current; single-phase load on the grid'],
         ['750 V DC third rail', 'Southern England (south of London)', 'Many substations (every few km), very high currents'],
         ['630 V DC fourth rail', 'London Underground', 'Separate positive and negative rails']] } },
-      { ul: ['25 kV systems take a **single-phase** supply from the grid (two phases of a 132 kV or 400 kV network), which creates **unbalance**. Feeder stations are connected to different phase pairs to spread it.', '**Auto-transformer** (2 × 25 kV) feeding reduces voltage drop and interference over long distances.', '**Neutral sections** separate areas fed from different phases.'] },
+      { ul: ['25 kV systems take a **single-phase** supply from the grid (two phases of a 132, 275 or 400 kV network), which creates **unbalance**. Feeder stations are connected to different phase pairs to spread it.', '**Auto-transformer** (2 × 25 kV) feeding reduces voltage drop and interference over long distances.', '**Neutral sections** separate areas fed from different phases.'] },
       { an: 'DC third rail is like a garden hose at low pressure: you need lots of taps (substations) close together. 25 kV AC is a high-pressure main: a few big pumping stations feed long distances.' }
     ] },
     { t: 'Design challenges', b: [
@@ -191,7 +192,7 @@ SPARK.addTopic({
   recap: ['Lux = lumens per m²; offices about 500 lux.', 'Lumen method: E = N Φ UF MF ÷ A.', 'Emergency lighting BS 5266-1: 1 lux escape routes, 0.5 lux open areas, usually 3 h.', 'Monthly short test, annual full-duration test.', 'Fire alarms BS 5839-1 (L1 to L5, P1, P2, M); homes BS 5839-6.', 'Life-safety supplies: BS 7671 Chapter 56 and BS 8519.'],
   quiz: [
     { q: 'Illuminance is measured in...', o: ['lumens', 'lux', 'candela', 'watts'], a: 1, why: 'Lux = lumens per square metre.' },
-    { q: 'Emergency lighting design in the UK follows...', o: ['BS 5266-1', 'BS 5839-1', 'BS 7671 Section 722', 'G99'], a: 0, why: 'BS 5839-1 is fire detection and alarm.' },
+    { s: 'Emergency lighting (BS 5266)', q: 'Emergency lighting design in the UK follows...', o: ['BS 5266-1', 'BS 5839-1', 'BS 7671 Section 722', 'G99'], a: 0, why: 'BS 5839-1 is fire detection and alarm.' },
     { q: 'Minimum emergency lighting on the centre line of an escape route is...', o: ['0.1 lux', '1 lux', '10 lux', '100 lux'], a: 1, why: '1 lux on the centre line; 0.5 lux in open areas.' },
     { q: 'A fire alarm Category L1 system covers...', o: ['escape routes only', 'the whole building', 'property only', 'manual call points only'], a: 1, why: 'L1 is the highest life-protection category.' },
     { q: 'Emergency lighting must be tested for its full duration...', o: ['daily', 'monthly', 'annually', 'never'], a: 2, why: 'Short functional tests monthly; full duration annually.' },

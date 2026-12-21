@@ -381,3 +381,34 @@
       steps: ['E₂ = E₁ × (t₂ ÷ t₁) = ' + f(E1) + ' × (' + f(t2) + ' ÷ ' + f(t1) + ')', '= ' + f(E2) + ' cal/cm²', E2 > 1.2 ? 'Still above 1.2 cal/cm², so arc-rated PPE is still needed' : 'Below 1.2 cal/cm²: below the burn threshold at this distance'], p: { E1: E1, t1: t1, t2: t2 } };
   });
 })(SPARK);
+
+/* Batch 3: specialist sectors (Module 10) */
+(function (S) {
+  var f = S.fmt, R = S.R;
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  g('nplus1', 'm11t1', 'Data centre: UPS modules for N+1', function () {
+    var m = R.pick([200, 250, 300, 400, 500, 800]), L = R.step(300, 4000, 50), n = Math.ceil(L / m - 1e-9);
+    return { q: 'A data centre IT load of ' + f(L) + ' kW is fed from ' + m + ' kW UPS modules. How many modules are needed for N+1 redundancy?', a: n + 1, unit: 'modules', tol: 0,
+      steps: ['N = ' + f(L) + ' ÷ ' + m + ' = ' + f(L / m) + ', rounded up = ' + n, 'N+1 = ' + n + ' + 1 = ' + (n + 1) + ' modules'], p: { L: L, m: m } };
+  });
+  g('pue', 'm11t1', 'Data centre: PUE', function () {
+    var it = R.step(2000, 60000, 500), pue0 = R.step(1.1, 1.9, 0.05), tot = Math.round(it * pue0 / 100) * 100, pue = tot / it;
+    return { q: 'A data centre uses ' + f(tot) + ' MWh a year in total. Its IT equipment uses ' + f(it) + ' MWh. What is its PUE?', a: pue, unit: '',
+      steps: ['PUE = total facility energy ÷ IT energy', '= ' + f(tot) + ' ÷ ' + f(it) + ' = ' + f(pue)], p: { tot: tot, it: it } };
+  });
+  g('affinity', 'm11t3', 'Fans and pumps: affinity law for power', function () {
+    var P = R.step(5, 200, 0.5), k = R.step(50, 95, 5), P2 = P * Math.pow(k / 100, 3);
+    return { q: 'A fan uses ' + f(P) + ' kW at full speed. A VSD slows it to ' + k + '% speed. Using the affinity laws, roughly what power does it use now?', a: P2, unit: 'kW',
+      steps: ['Power ∝ speed³', 'P = ' + f(P) + ' × ' + f(k / 100) + '³ = ' + f(P) + ' × ' + f(Math.pow(k / 100, 3)), '= ' + f(P2) + ' kW'], p: { P: P, k: k } };
+  });
+  g('softtorque', 'm11t3', 'Soft starter: starting torque', function () {
+    var v = R.step(30, 90, 5), T = R.step(150, 250, 10), t = T * Math.pow(v / 100, 2);
+    return { q: 'A motor gives ' + T + '% of full-load torque when started direct-on-line. A soft starter starts it at ' + v + '% voltage. What starting torque does it give, as a % of full-load torque?', a: t, unit: '%',
+      steps: ['Torque ∝ voltage²', 'T = ' + T + '% × ' + f(v / 100) + '² = ' + T + '% × ' + f(Math.pow(v / 100, 2)), '= ' + f(t) + '% of full-load torque'], p: { T: T, v: v } };
+  });
+  g('lumen', 'm11t5', 'Lighting: lumen method', function () {
+    var w = R.int(5, 20), l = R.int(5, 20), phi = R.step(2000, 6000, 500), UF = R.step(0.4, 0.75, 0.05), MF = R.step(0.7, 0.9, 0.05), A = w * l, N = Math.max(2, Math.round(A * R.step(150, 700, 50) / (phi * UF * MF))), E = N * phi * UF * MF / A;
+    return { q: 'A ' + w + ' m × ' + l + ' m room has ' + N + ' luminaires of ' + f(phi) + ' lm each. UF = ' + f(UF) + ', MF = ' + f(MF) + '. What is the average illuminance?', a: E, unit: 'lux',
+      steps: ['A = ' + w + ' × ' + l + ' = ' + A + ' m²', 'E = (N × Φ × UF × MF) ÷ A = (' + N + ' × ' + f(phi) + ' × ' + f(UF) + ' × ' + f(MF) + ') ÷ ' + A, '= ' + f(E) + ' lux'], p: { w: w, l: l, N: N, phi: phi, UF: UF, MF: MF } };
+  });
+})(SPARK);

@@ -10,6 +10,8 @@ function blockText(b) {
   if (b.f) { out.push('FORMULA: ' + b.f); (b.where || []).forEach(w => out.push('  ' + w[0] + ': ' + w[1])); if (b.note) out.push(b.note); }
   if (b.ex) out.push('EXAMPLE: ' + b.ex.q + ' | ' + b.ex.s.join(' ; ') + ' | ANS: ' + (b.ex.a || ''));
   if (b.tbl) { out.push('TABLE: ' + b.tbl.head.join(' / ')); b.tbl.rows.forEach(r => out.push('  ' + r.join(' / '))); }
+  if (b.screen) { out.push('SCREEN: ' + b.screen.app + ' | ' + (b.screen.title || '') + ' | ' + b.screen.head.join(' / ')); b.screen.rows.forEach(r => out.push('  ' + r.join(' / '))); if (b.screen.foot) out.push('  ' + b.screen.foot); }
+  if (b.sld) { out.push('SLD: ' + b.sld.chain.join(' -> ')); (b.sld.ways || []).forEach(w => out.push('  way: ' + w)); }
   if (b.check) out.push('CHECK: ' + b.check.q + ' => ' + b.check.o[b.check.a] + ' (' + b.check.why + ')');
   return out;
 }

@@ -60,6 +60,30 @@
         el('tbody', null, b.tbl.rows.map(function (r) { return el('tr', null, r.map(function (x) { return rich('td', x); })); })));
     }
     if (b.check) { var box = el('div', { cls: 'card' }, el('div', { cls: 'lab small mute', text: 'Quick check' })); mcq(box, b.check, function () {}); return box; }
+    if (b.screen) {
+      // A mock software results window (made up for learning, not a real screenshot).
+      var sc = b.screen;
+      return el('div', { cls: 'screen' },
+        el('div', { cls: 'bar' }, el('span', { cls: 'dots', 'aria-hidden': 'true', text: '● ● ●' }), el('span', { text: sc.app })),
+        el('div', { cls: 'win' }, sc.title ? el('div', { cls: 'wtitle', text: sc.title }) : null,
+          // One card per result row, so every column is readable on a phone. A value starting with ! is flagged as a failure.
+          sc.rows.map(function (r) {
+            var cell = function (x) { var s = String(x), bad = /^!/.test(s); return { bad: bad, text: bad ? s.slice(1) : s }; };
+            var first = cell(r[0]), anyBad = r.some(function (x) { return /^!/.test(String(x)); });
+            return el('div', { cls: 'srow' + (anyBad ? ' bad' : '') }, el('div', { cls: 'sname', text: first.text }),
+              el('dl', null, r.slice(1).map(function (x, i) { var c = cell(x); return [el('dt', { text: sc.head[i + 1] }), el('dd', { cls: c.bad ? 'flag' : null, text: c.text })]; })));
+          }),
+          sc.foot ? el('div', { cls: 'small mute', text: sc.foot }) : null),
+        el('div', { cls: 'small mute cap', text: 'Mock-up made for Spark. Real software looks different but shows the same kind of results.' }));
+    }
+    if (b.sld) {
+      // A simple single-line diagram drawn as a vertical chain of equipment, then the outgoing ways.
+      var d = b.sld;
+      return el('div', { cls: 'sld', role: 'img', 'aria-label': 'Single-line diagram: ' + d.chain.join(', then ') },
+        d.title ? el('div', { cls: 'wtitle', text: d.title }) : null,
+        d.chain.map(function (x, i) { return el('div', { cls: 'node' + (i ? ' wire' : '') }, el('span', { text: x })); }),
+        d.ways ? el('div', { cls: 'ways' }, d.ways.map(function (x) { return el('div', { cls: 'way' }, el('span', { text: x })); })) : null);
+    }
     return null;
   }
 
@@ -551,7 +575,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.6.0';
+  var APPVER = '0.7.0';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';
