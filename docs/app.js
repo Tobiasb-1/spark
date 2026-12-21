@@ -192,7 +192,7 @@
     var t = S.topic(id); if (!t) return go('#/learn');
     var n = t.sections.length; part = Math.max(0, Math.min(n, part | 0));
     var dots = el('div', { cls: 'dots' }); for (var i = 0; i <= n; i++) dots.appendChild(el('i', { cls: i <= part ? 'on' : '' }));
-    var head = el('div', null, el('a', { href: '#/learn', cls: 'small', text: '‹ All topics' }), el('div', { cls: 'sp' }), el('div', { cls: 'pill', text: S.module(t.mod).title }), el('h1', { text: t.title }), dots);
+    var head = el('div', null, el('a', { href: '#/learn', cls: 'backlink', text: '‹ All topics' }), el('div', { cls: 'sp' }), el('div', { cls: 'pill', text: S.module(t.mod).title }), el('h1', { text: t.title }), dots);
     var body = el('article', { cls: 'lesson card' });
     var nav = el('div', { cls: 'spread' });
     if (part < n) {
@@ -262,7 +262,7 @@
       });
       box.appendChild(nextBtn);
       box.appendChild(reportBox('Practice: ' + g.title + ' | ' + inst.q + ' | answer ' + S.fmt(inst.a, inst.sig) + ' ' + (inst.unit || '')));
-      show(el('div', { cls: 'spread' }, el('a', { href: '#/practise', cls: 'small', text: '‹ Practise' }), score), box);
+      show(el('div', { cls: 'spread' }, el('a', { href: '#/practise', cls: 'backlink', text: '‹ Practise' }), score), box);
       w.focus();
     }
     next();
@@ -295,7 +295,7 @@
     function step() {
       if (i >= set.length) return finish();
       var item = set[i];
-      var head = el('div', { cls: 'spread' }, el('a', { href: '#/quiz', cls: 'small', text: '‹ Quiz' }), el('span', { cls: 'pill', text: 'Question ' + (i + 1) + ' of ' + set.length }));
+      var head = el('div', { cls: 'spread' }, el('a', { href: '#/quiz', cls: 'backlink', text: '‹ Quiz' }), el('span', { cls: 'pill', text: 'Question ' + (i + 1) + ' of ' + set.length }));
       var box = el('div', { cls: 'card' });
       var nb = btn(i + 1 < set.length ? 'Next ›' : 'See my score', function () { i++; step(); }, 'wide hidden');
       function done(ok) { if (ok) right++; if (item.kind === 'mc') S.srsAnswer(item.q.id, ok); nb.classList.remove('hidden'); }
@@ -425,7 +425,7 @@
     inp.addEventListener('input', function () { onInput(squash(inp.value)); });
     return inp;
   }
-  function backLink() { return el('a', { href: '#/learn', cls: 'small', text: '‹ Learn' }); }
+  function backLink() { return el('a', { href: '#/learn', cls: 'backlink', text: '‹ Learn' }); }
   function formulas() {
     var all = [];
     S.topics.forEach(function (t) {
@@ -478,14 +478,14 @@
         var sc1 = right / sc.steps.length;
         if (S.data.scen[sc.id] == null || sc1 > S.data.scen[sc.id]) S.data.scen[sc.id] = sc1;
         S.save(); activity();
-        return show(el('a', { href: '#/scenarios', cls: 'small', text: '‹ Scenarios' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: sc.title }), el('h1', { text: right + ' of ' + sc.steps.length + ' good decisions' }), meter(sc1)),
+        return show(el('a', { href: '#/scenarios', cls: 'backlink', text: '‹ Scenarios' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: sc.title }), el('h1', { text: right + ' of ' + sc.steps.length + ' good decisions' }), meter(sc1)),
           el('div', { cls: 'grid2' }, btn('Try again', function () { scenarioRun(id); }), link('More scenarios', '#/scenarios', 'alt')));
       }
       var box = el('div', { cls: 'card' }, el('div', { cls: 'lab small mute', text: 'Decision ' + (i + 1) + ' of ' + sc.steps.length }));
       var nb = btn(i + 1 < sc.steps.length ? 'Next ›' : 'See how you did', function () { i++; step(); }, 'wide hidden');
       mcq(box, sc.steps[i], function (ok) { if (ok) right++; nb.classList.remove('hidden'); });
       box.appendChild(nb);
-      show(el('a', { href: '#/scenarios', cls: 'small', text: '‹ Scenarios' }), el('h1', { text: sc.title }), sit, box);
+      show(el('a', { href: '#/scenarios', cls: 'backlink', text: '‹ Scenarios' }), el('h1', { text: sc.title }), sit, box);
     }
     step();
   }
@@ -497,7 +497,7 @@
   function talkRun() {
     var set = S.shuffle(S.prompts).slice(0, 8), i = 0, score = 0;
     function step() {
-      if (i >= set.length) return show(el('a', { href: '#/interview', cls: 'small', text: '‹ Interview practice' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: 'Talk-through result' }), el('h1', { text: Math.round(score * 10) / 10 + ' out of ' + set.length }), meter(score / set.length),
+      if (i >= set.length) return show(el('a', { href: '#/interview', cls: 'backlink', text: '‹ Interview practice' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: 'Talk-through result' }), el('h1', { text: Math.round(score * 10) / 10 + ' out of ' + set.length }), meter(score / set.length),
         el('p', { text: 'Questions you found hard are worth reading up on, then come back and try again.' })), btn('Another round', talkRun, 'wide'));
       var p = set[i], t = S.topic(p.topic);
       var box = el('div', { cls: 'card' }, el('div', { cls: 'lab small mute', text: 'Question ' + (i + 1) + ' of ' + set.length }), rich('div', p.q, { cls: 'q' }), el('p', { cls: 'small mute', text: 'Answer out loud first. Aim for 1 to 2 minutes.' }));
@@ -505,7 +505,7 @@
       var rate = el('div', { cls: 'grid3 hidden' }, [['Got it', 1], ['Partly', 0.5], ['Missed it', 0]].map(function (r) { return btn(r[0], function () { score += r[1]; i++; step(); }, r[1] === 1 ? '' : 'alt'); }));
       var reveal = btn('Show key points', function () { reveal.classList.add('hidden'); pts.classList.remove('hidden'); rate.classList.remove('hidden'); }, 'wide');
       box.appendChild(reveal); box.appendChild(pts); box.appendChild(rate);
-      show(el('a', { href: '#/interview', cls: 'small', text: '‹ Interview practice' }), box);
+      show(el('a', { href: '#/interview', cls: 'backlink', text: '‹ Interview practice' }), box);
     }
     step();
   }
@@ -515,7 +515,7 @@
     cleanup = function () { clearInterval(tick); };
     function step() {
       clearInterval(tick);
-      if (i >= set.length) { cleanup = null; return show(el('a', { href: '#/interview', cls: 'small', text: '‹ Interview practice' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: 'Rapid fire result' }), el('h1', { text: right + ' / ' + set.length }), meter(right / set.length)), btn('Go again', rapidRun, 'wide')); }
+      if (i >= set.length) { cleanup = null; return show(el('a', { href: '#/interview', cls: 'backlink', text: '‹ Interview practice' }), el('div', { cls: 'card hero' }, el('div', { cls: 'small mute', text: 'Rapid fire result' }), el('h1', { text: right + ' / ' + set.length }), meter(right / set.length)), btn('Go again', rapidRun, 'wide')); }
       var q = set[i], left = 40, answered = false;
       var timer = el('span', { cls: 'timer', text: '0:40' });
       var box = el('div', { cls: 'card' });
@@ -527,7 +527,7 @@
         if (left <= 0 && !answered) { clearInterval(tick); answered = true; box.querySelectorAll('.opt').forEach(function (o) { o.disabled = true; }); box.insertBefore(el('div', { cls: 'fb bad' }, el('div', { cls: 'v', text: 'Time\u2019s up' }), rich('p', '**Answer:** ' + q.o[q.a])), nb); nb.classList.remove('hidden'); }
       }, 1000);
       var c = cleanup; cleanup = null;
-      show(el('div', { cls: 'spread' }, el('a', { href: '#/interview', cls: 'small', text: '‹ Stop' }), el('span', { cls: 'pill', text: (i + 1) + ' / ' + set.length }), timer), box);
+      show(el('div', { cls: 'spread' }, el('a', { href: '#/interview', cls: 'backlink', text: '‹ Stop' }), el('span', { cls: 'pill', text: (i + 1) + ' / ' + set.length }), timer), box);
       cleanup = c;
     }
     step();
@@ -575,7 +575,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.7.0';
+  var APPVER = '0.7.1';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';

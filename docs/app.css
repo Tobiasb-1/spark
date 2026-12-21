@@ -120,3 +120,5 @@ label.chk input{width:22px;height:22px}
 .sld .ways{display:flex;flex-direction:column;align-items:center;width:100%}
 .sld .way{border-left:2px solid var(--co);margin-left:30%;align-self:flex-start;padding:4px 0 4px 10px}
 .sld .way span{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px}
+.backlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px 8px 12px;border-radius:22px;background:var(--co2);color:var(--co);font-size:17px;font-weight:600;text-decoration:none}
+.backlink:active{opacity:.7}
