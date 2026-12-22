@@ -12,6 +12,7 @@ function blockText(b) {
   if (b.tbl) { out.push('TABLE: ' + b.tbl.head.join(' / ')); b.tbl.rows.forEach(r => out.push('  ' + r.join(' / '))); }
   if (b.screen) { out.push('SCREEN: ' + b.screen.app + ' | ' + (b.screen.title || '') + ' | ' + b.screen.head.join(' / ')); b.screen.rows.forEach(r => out.push('  ' + r.join(' / '))); if (b.screen.foot) out.push('  ' + b.screen.foot); }
   if (b.sld) { out.push('SLD: ' + b.sld.chain.join(' -> ')); (b.sld.ways || []).forEach(w => out.push('  way: ' + w)); }
+  if (b.tri) out.push('DIAGRAM: right-angled triangle, ' + b.tri.p + ' along the bottom, ' + b.tri.q + ' up the side, ' + b.tri.s + ' along the slope, angle φ between P and S');
   if (b.check) out.push('CHECK: ' + b.check.q + ' => ' + b.check.o[b.check.a] + ' (' + b.check.why + ')');
   return out;
 }

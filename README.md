@@ -2,10 +2,10 @@
 
 An offline study app for UK power engineering, built to run on an iPhone (or any phone) with no internet once installed.
 
-- **Learn:** lessons for each topic, written in plain language for anyone moving into power design.
-- **Practise:** endless maths questions with new numbers every time and full working.
-- **Quiz / Exam:** topic quizzes and timed mock exams.
-- **Review:** flashcards and missed questions on a spaced-repetition schedule.
+- **Today:** what to do next, with the current module drawn as a switchboard that goes live as topics are read.
+- **Course:** every module and topic, with lessons in plain language for anyone moving into power design.
+- **Practise:** topic quizzes, endless maths questions with full working, timed mock exams, and review cards on a spaced-repetition schedule.
+- **Tools:** formula sheet, glossary, scenarios and interview practice.
 
 Conventions: 230/400 V, 50 Hz, BS 7671:2018 (18th edition, Amendment 4:2026), IEC 60909. For learning; not a substitute for the standards when designing real installations.
 

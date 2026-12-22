@@ -113,6 +113,7 @@ SPARK.addTopic({
       { an: 'A pint of beer: the beer is real power (what you wanted). The froth is reactive power (it takes up space in the glass but you cannot drink it). The full glass is apparent power. The barman still has to give you a bigger glass for the froth.' }
     ] },
     { t: 'The power triangle', b: [
+      { tri: { p: 'P (kW)', q: 'Q (kvar)', s: 'S (kVA)' } },
       { f: 'S² = P² + Q²', where: [['P', 'V × I × cos φ'], ['Q', 'V × I × sin φ'], ['S', 'V × I']] },
       { f: 'Power factor (pf) = cos φ = P ÷ S', note: 'Single-phase formulas shown. For three-phase multiply by √3 (using line values). See the three-phase lesson.' },
       { ul: ['**Lagging** pf: inductive loads (motors, transformers, fluorescent ballasts). Most loads are this.', '**Leading** pf: capacitive loads (capacitor banks, long lightly loaded cables, some electronic loads).', 'pf = 1: pure resistance (heaters, kettles).'] },

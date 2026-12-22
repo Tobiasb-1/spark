@@ -113,3 +113,7 @@ All worked examples were recalculated in a script: the IEC 60909 example (Z_Q 0.
 
 - Worked examples state example correction factors and cable values as "example" or "suppose", so they don't depend on reproducing a specific BS 7671 table row.
 - EREC P2 is described in general terms; class thresholds are not quoted.
+
+## v0.9.0 (December 2026): new look
+
+- One new diagram, the power triangle in "Real, reactive and apparent power": P along the bottom, Q at a right angle, S as the hypotenuse, φ between P and S. This matches S² = P² + Q² and pf = cos φ = P ÷ S in the same lesson (source: Hughes Electrical and Electronic Technology, already listed for the topic). No other lesson, question or card text changed.

@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1240e0">
+<meta name="theme-color" content="#0f3d33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,19 +18,13 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="#/learn"><span class="bolt" aria-hidden="true"></span>Spark</a>
-  <span id="streak" class="streak"></span>
-  <a class="gear" href="#/settings" aria-label="Settings and backup">⚙</a>
-</header>
 <div id="update" class="update" hidden><span>A new version of Spark is ready.</span><button id="reload" type="button">Update</button></div>
 <main id="view" tabindex="-1"></main>
 <nav class="tabs" aria-label="Sections">
-  <a href="#/learn" data-tab="learn"><span class="ti">📖</span>Learn</a>
-  <a href="#/practise" data-tab="practise"><span class="ti">∑</span>Practise</a>
-  <a href="#/quiz" data-tab="quiz"><span class="ti">✓</span>Quiz</a>
-  <a href="#/exam" data-tab="exam"><span class="ti">⏱</span>Exam</a>
-  <a href="#/review" data-tab="review"><span class="ti">↻</span>Review</a>
+  <a href="#/today" data-tab="today"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Today</a>
+  <a href="#/course" data-tab="course"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>Course</a>
+  <a href="#/practise" data-tab="practise"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8 12l3 3 5-6"/></svg>Practise</a>
+  <a href="#/tools" data-tab="tools"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 5H7l6 7-6 7h10"/></svg>Tools</a>
 </nav>
 <noscript>Spark needs JavaScript turned on.</noscript>
 <script src="core.js"></script>
