@@ -54,6 +54,14 @@
     m11t5: ['BS EN 12464-1 (workplace lighting levels)', 'BS 5266-1 and BS EN 1838 (emergency lighting)', 'BS 5839-1 and BS 5839-6 (fire detection and alarm)', BS7671 + ': Chapter 56 (safety services)', 'BS 8519 (fire-resistant cables for life safety)'],
     m12t1: [BS7671 + ': Appendix 4 (voltage drop, mV/A/m) and Table 41.3 (maximum Zs)', 'IET On-Site Guide (R1 + R2 values and the 1.2 temperature factor)', IEC60909 + ' (voltage factor c)', ESQCR + ' (11 kV limits)', 'Software makers’ websites (Amtech, ETAP, DIgSILENT, TNEI IPSA, DIALux)'],
     m12t2: [BS7671 + ': Regulations 433.1.1 (I_b ≤ I_n ≤ I_z) and 411.3.3 (socket RCDs)', 'CDM Regulations 2015 (designer duties)', 'IEC 60076 (transformer ratings)'],
+    m13t1: [IEC60909 + ' (voltage factor c, network feeder and transformer impedances, motor contributions, κ)', 'BS EN 60228 (conductor resistance)', 'Schneider Cahier Technique 158'],
+    m13t2: ['IEC 60255-151 (IDMT curve formulas)', NPAG + ' (grading margins, transformer protection, CTs)', 'IEC 61869-2 (protection CT classes)'],
+    m13t3: [BS7671 + ': Appendix 4 (correction factors, Tables 4B1, 4C1, 4E4A/B, harmonic factors), Regulation 543.1.3 and Tables 54.3 and 54.7', 'IET Guidance Note 1 (design)'],
+    m13t4: ['IEC 60076-1 and IEC 60076-7 (transformer ratings, loading and ageing)', 'Ecodesign Regulation (EU) 548/2014 as retained in GB (Tier 2 losses)', NPAG + ' (inrush)'],
+    m13t5: ['ENA TS 41-24 and BS EN 50522 (substation earthing, touch voltages)', 'SP Energy Networks EART-03-003 (combining HV and LV earths, factor F)', 'IEEE 80 (Wenner method)', BS7671 + ': Sections 708, 709 and 722 (PME restrictions)'],
+    m13t6: ['ENA EREC P2 (security of supply)', ESQCR, 'BS EN 60228 (aluminium conductor resistance)', 'DNO long-term development statements and connection guidance'],
+    m13t7: ['ENA EREC G99 (studies, types, interface protection settings)', 'ENA EREC P28 (voltage step changes) and G100 (export limitation)', 'GTC G99 protection settings sheet (interface settings)'],
+    m13t8: [IEC60909, BS7671, 'ENA EREC G5 (harmonics)', 'IEC 60947-2 (ACB making capacity)', 'IEC 62271-200 (HV switchgear)'],
     m12t3: ['RIBA Plan of Work 2020', 'CDM Regulations 2015 and Building Safety Act 2022', BS7671 + ': Part 6 (inspection and testing, Table 64)', 'IET Guidance Note 3 (inspection and testing)', 'NBS (specifications)']
   });
 })(SPARK);

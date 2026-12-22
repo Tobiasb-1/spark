@@ -70,6 +70,12 @@ const check = {
   affinity: p => p.P * (p.k / 100) * (p.k / 100) * (p.k / 100),
   softtorque: p => p.T * (p.v / 100) * (p.v / 100),
   lumen: p => p.N * p.phi * p.UF * p.MF / (p.w * p.l),
+  iec60909: p => { const c = 1.1, U2 = 160000, zq = c * U2 / (p.Sq * 1e6), xq = zq * 0.995, rq = xq / 10, zt = p.uk * U2 / (p.St * 1e5), rt = p.Pk * 1e3 * U2 / (p.St * 1e3) ** 2, xt = Math.sqrt(zt * zt - rt * rt); return 440 / (r3 * Math.hypot(rq + rt, xq + xt)) / 1e3; },
+  gradetms: p => { const si = M => 0.14 / (Math.exp(0.02 * Math.log(M)) - 1); const need = p.tmsd * si(p.If / p.Isd) + p.mg; let t = 0; while (t * si(p.If / p.Isu) < need - 1e-9) t = Math.round((t + 0.025) * 1000) / 1000; return t; },
+  txreg: p => { const er = 100 * p.Pk / p.S0, ex = Math.sqrt(p.uk ** 2 - er ** 2); return p.x * (er * p.pf + ex * Math.sin(Math.acos(p.pf))); },
+  txmaxeff: p => p.S0 * Math.sqrt(p.P0 / p.Pk),
+  meshres: p => { const A = p.w * p.l, L = 2 * (p.w + p.l) + p.rods * p.rl; return p.rho / (4 * Math.sqrt(A / Math.PI)) + p.rho / L; },
+  hvdrop: p => { const phi = Math.acos(p.pf); return (p.P * p.km * p.r + p.P * Math.tan(phi) * p.km * p.x) / p.V ** 2 * 100; },
   genspeed: p => p.ask === 'n' ? 6000 / p.p : p.p * p.n / 120,
 };
 let bad = 0, n = 0;

@@ -83,3 +83,33 @@ IEC 62040-3 VFI; zone, category and EPL mapping; DSEAR 2002; BS EN 60079-10-1/-1
 
 - Mock software screens are labelled in the app as mock-ups made for Spark. Their numbers are made up but internally consistent and recalculated.
 - The cable schedule "spot the mistake" gives I_z as already-derated scenario data, so it does not depend on any one BS 7671 rating table.
+
+## Go deeper module (v0.8.0, December 2026)
+
+Module 13 (files `m13.js`, `m13b.js`): fault levels (IEC 60909), protection grading, cable sizing, transformers, earthing design, HV networks, renewables connections, and a full 11 kV customer substation project. Placed after all existing modules; existing lessons unchanged.
+
+### Recalculated
+
+All worked examples were recalculated in a script: the IEC 60909 example (Z_Q 0.704 mΩ, Z_T 8.00 mΩ, R_T 1.44 mΩ, X_T 7.87 mΩ, I″k 29.2 kA, κ 1.60, i_p 66 kA; 22.4 kA after 30 m of 240 mm²), the IDMT grading example (0.297 s downstream, TMS 0.165 → 0.175, 0.634 s), transformer efficiency (99.06%), maximum-efficiency load (35%) and regulation (2.4%), the 11 kV feeder drop (2.6%, 221 A), solar voltage rise (5.4% unity, 4.3% at 0.95 absorbing), the earth mesh (11.8 Ω), the CPC check (9.4 mm²), PFC (203 kvar) and all quiz answers. Six new generators (iec60909, gradetms, txreg, txmaxeff, meshres, hvdrop) are each checked 4,000 times against independent formulas.
+
+### Checked against sources
+
+- IEC 60909-0: c_max 1.1 / c_min 0.95 at LV, X_Q = 0.995 Z_Q and R_Q = 0.1 X_Q, transformer impedance from u_k and P_k, κ formula, motors included when their rated currents exceed 1% of I″k without them.
+- IEC 60255 curve constants (SI, VI, EI); CT class 5P20 meaning (IEC 61869-2); 1/√3 HV-side current for LV earth faults on Dyn transformers (derived from the winding ratios).
+- BS 7671: I_t ≥ I_n ÷ (C_a C_g C_i C_c), C_c 0.725, C_a 0.96 at 35 °C for 90 °C thermosetting, harmonic sizing bands (15%, 33%, 45%; factor 0.86), k = 143 and 115, 5 s for distribution circuits, PME restrictions in Sections 708 and 709.
+- IEC 60076-7 ageing (doubling per 6 K above 98 °C); Ecodesign Tier 2 transformers from July 2021.
+- Earthing: Wenner ρ = 2πaR; Laurent–Niemann mesh approximation; combining criterion EPR ≤ F × U_Tp with F = 1 by default or 2 on a substantial PME network, U_Tp 233 V at 1 s, 430 V low-EPR limit (SP Energy Networks EART-03-003, verified online December 2026). Draft said "F is often 2"; corrected before release.
+- G99 interface settings (O/V +14% 1 s, +19% 0.5 s; U/F 47.5 Hz 20 s, 47 Hz 0.5 s; O/F 52 Hz 0.5 s; RoCoF 1 Hz/s 500 ms) checked against a published DNO G99 settings sheet (GTC). Under-voltage values were not shown because sources differed; the lesson tells learners to take exact values from the current G99.
+- BS EN 60228 resistances: 240 mm² Cu 0.0754 Ω/km, 185 mm² Al 0.164 Ω/km. Reactances (≈0.07 and ≈0.1 Ω/km) are labelled as approximate maker values.
+
+### Fixed before release
+
+- Earthing factor F wording (see above).
+- PME restriction example made specific (caravans and marinas, Sections 708/709) instead of a vague "some outdoor and agricultural uses".
+- "An HV supply is normal at about 1 MVA" softened to "common".
+- Inverter step-up transformer voltage made generic instead of a single example ratio.
+
+### Notes
+
+- Worked examples state example correction factors and cable values as "example" or "suppose", so they don't depend on reproducing a specific BS 7671 table row.
+- EREC P2 is described in general terms; class thresholds are not quoted.

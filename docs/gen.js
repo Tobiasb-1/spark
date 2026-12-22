@@ -412,3 +412,46 @@
       steps: ['A = ' + w + ' × ' + l + ' = ' + A + ' m²', 'E = (N × Φ × UF × MF) ÷ A = (' + N + ' × ' + f(phi) + ' × ' + f(UF) + ' × ' + f(MF) + ') ÷ ' + A, '= ' + f(E) + ' lux'], p: { w: w, l: l, N: N, phi: phi, UF: UF, MF: MF } };
   });
 })(SPARK);
+
+/* Go deeper (Module 13): multi-step questions */
+(function (S) {
+  var f = S.fmt, R = S.R, R3 = Math.sqrt(3);
+  function g(id, topic, title, make) { S.addGen(id, { topic: topic, title: title, make: make }); }
+  g('iec60909', 'm13t1', 'IEC 60909: LV fault level behind a transformer', function () {
+    var Sq = R.pick([150, 200, 250, 300, 350, 500]), St = R.pick([500, 800, 1000, 1250, 1600, 2000]), uk = St >= 1250 ? R.pick([5, 6]) : R.pick([4.5, 5]), Pk = Math.round(St * R.step(0.008, 0.012, 0.0005) * 10) / 10, U = 400, c = 1.1;
+    var Zq = c * U * U / (Sq * 1e6), Xq = 0.995 * Zq, Rq = 0.1 * Xq, Zt = uk / 100 * U * U / (St * 1000), Rt = Pk * 1000 * U * U / Math.pow(St * 1000, 2), Xt = Math.sqrt(Zt * Zt - Rt * Rt);
+    var Rs = Rq + Rt, Xs = Xq + Xt, Z = Math.sqrt(Rs * Rs + Xs * Xs), Ik = c * U / (R3 * Z) / 1000, m = function (x) { return f(x * 1000) + ' mΩ'; };
+    return { q: 'An 11 kV supply with a fault level of ' + Sq + ' MVA feeds a ' + f(St, 5) + ' kVA, 11/0.4 kV transformer with u_k = ' + uk + '% and load losses P_k = ' + f(Pk) + ' kW. Using IEC 60909 (c = 1.1, U = 400 V, grid X = 0.995 Z and R = 0.1 X), find I″k at the LV terminals, in kA.', a: Ik, unit: 'kA',
+      steps: ['Grid: Z_Q = 1.1 × 400² ÷ ' + Sq + ' MVA = ' + m(Zq) + '; X_Q = ' + m(Xq) + ', R_Q = ' + m(Rq), 'Transformer: Z_T = ' + uk + '% × 400² ÷ ' + f(St, 5) + ' kVA = ' + m(Zt), 'R_T = P_k × U² ÷ S² = ' + m(Rt) + '; X_T = √(Z_T² − R_T²) = ' + m(Xt), 'R = ' + m(Rs) + ', X = ' + m(Xs) + ', |Z| = ' + m(Z), 'I″k = 1.1 × 400 ÷ (√3 × ' + m(Z) + ') = ' + f(Ik) + ' kA'], p: { Sq: Sq, St: St, uk: uk, Pk: Pk } };
+  });
+  g('gradetms', 'm13t2', 'Grading two relays: choose the upstream TMS', function () {
+    var Isd = R.pick([100, 150, 200, 300, 400]), tmsd = R.step(0.05, 0.3, 0.025), Isu = Isd * R.pick([1.5, 2, 2.5, 3]), If = Isu * R.step(4, 12, 0.5), mg = R.pick([0.3, 0.35, 0.4]);
+    var si = function (M) { return 0.14 / (Math.pow(M, 0.02) - 1); }, td = tmsd * si(If / Isd), need = td + mg, base = si(If / Isu), raw = need / base, tms = Math.ceil(raw / 0.025 - 1e-9) * 0.025;
+    tms = +tms.toFixed(3);
+    return { q: 'Two relays use the IEC standard inverse curve. The downstream relay has I_s = ' + Isd + ' A and TMS = ' + f(tmsd) + '. The upstream relay has I_s = ' + f(Isu) + ' A. Both see a maximum fault of ' + f(If, 5) + ' A. With a ' + mg + ' s margin and TMS steps of 0.025, what TMS do you set upstream?', a: tms, unit: '', tol: 0.001,
+      steps: ['Downstream: M = ' + f(If / Isd) + ', t = ' + f(tmsd) + ' × 0.14 ÷ (M^0.02 − 1) = ' + f(td) + ' s', 'Needed upstream: ' + f(td) + ' + ' + mg + ' = ' + f(need) + ' s', 'Upstream at TMS 1: M = ' + f(If / Isu) + ', t = ' + f(base) + ' s', 'TMS = ' + f(need) + ' ÷ ' + f(base) + ' = ' + f(raw) + ', round up to ' + f(tms)], p: { Isd: Isd, tmsd: tmsd, Isu: Isu, If: If, mg: mg } };
+  });
+  g('txreg', 'm13t4', 'Transformer voltage regulation', function () {
+    var S0 = R.pick([500, 800, 1000, 1250, 1600]), uk = R.pick([4.5, 5, 6]), Pk = Math.round(S0 * R.step(0.008, 0.012, 0.0005) * 10) / 10, x = R.step(0.5, 1, 0.05), pf = R.step(0.8, 0.95, 0.05);
+    var er = Pk / S0 * 100, ex = Math.sqrt(uk * uk - er * er), sn = Math.sqrt(1 - pf * pf), reg = x * (er * pf + ex * sn);
+    return { q: 'A ' + S0 + ' kVA transformer has u_k = ' + uk + '% and full-load copper loss ' + f(Pk) + ' kW. It runs at ' + f(x * 100) + '% load, ' + f(pf) + ' pf lagging. Estimate the regulation, in %.', a: reg, unit: '%',
+      steps: ['ε_r = ' + f(Pk) + ' ÷ ' + S0 + ' × 100 = ' + f(er) + '%', 'ε_x = √(' + uk + '² − ' + f(er) + '²) = ' + f(ex) + '%', 'sin φ = √(1 − ' + f(pf) + '²) = ' + f(sn), 'Regulation ≈ ' + f(x) + ' × (' + f(er) + ' × ' + f(pf) + ' + ' + f(ex) + ' × ' + f(sn) + ') = ' + f(reg) + '%'], p: { S0: S0, uk: uk, Pk: Pk, x: x, pf: pf } };
+  });
+  g('txmaxeff', 'm13t4', 'Load for maximum transformer efficiency', function () {
+    var P0 = R.step(0.5, 3, 0.1), Pk = R.step(5, 20, 0.5), S0 = R.pick([500, 800, 1000, 1250, 1600, 2000]), x = Math.sqrt(P0 / Pk), kva = x * S0;
+    return { q: 'A ' + S0 + ' kVA transformer has no-load loss ' + f(P0) + ' kW and full-load copper loss ' + f(Pk) + ' kW. At what load (kVA) is it most efficient?', a: kva, unit: 'kVA',
+      steps: ['Maximum efficiency when copper loss = iron loss: x² × P_k = P₀', 'x = √(' + f(P0) + ' ÷ ' + f(Pk) + ') = ' + f(x), 'Load = ' + f(x) + ' × ' + S0 + ' = ' + f(kva) + ' kVA'], p: { P0: P0, Pk: Pk, S0: S0 } };
+  });
+  g('meshres', 'm13t5', 'Earth mesh resistance (approximation)', function () {
+    var w = R.int(4, 30), l = R.int(4, 30), rho = R.step(20, 500, 10), rods = R.int(0, 8), rl = R.pick([1.2, 2.4, 3.6]), A = w * l, r = Math.sqrt(A / Math.PI), L = 2 * (w + l) + rods * rl, Rm = rho / (4 * r) + rho / L;
+    return { q: 'An earth mesh is a ' + w + ' m × ' + l + ' m ring' + (rods ? ' with ' + rods + ' rods of ' + rl + ' m' : '') + ', in soil of ' + rho + ' Ωm. Using R ≈ ρ ÷ (4r) + ρ ÷ L, estimate its resistance.', a: Rm, unit: 'Ω',
+      steps: ['A = ' + A + ' m², r = √(A ÷ π) = ' + f(r) + ' m', 'L = ring ' + (2 * (w + l)) + ' m' + (rods ? ' + rods ' + f(rods * rl) + ' m' : '') + ' = ' + f(L) + ' m', 'R ≈ ' + rho + ' ÷ (4 × ' + f(r) + ') + ' + rho + ' ÷ ' + f(L) + ' = ' + f(Rm) + ' Ω'], p: { w: w, l: l, rho: rho, rods: rods, rl: rl } };
+  });
+  g('hvdrop', 'm13t6', '11 kV feeder voltage drop (PR + QX)', function () {
+    var V = R.pick([11, 11, 33]), km = R.step(1, 12, 0.5), r = R.pick([0.164, 0.125, 0.206, 0.32]), x = R.pick([0.09, 0.1, 0.11]), P = V === 11 ? R.step(0.5, 6, 0.25) : R.step(2, 20, 0.5), pf = R.step(0.85, 1, 0.01);
+    var Rt = km * r, Xt = km * x, Q = P * Math.tan(Math.acos(pf)), dv = (P * Rt + Q * Xt) / (V * V) * 100;
+    if (dv < 0.5 || dv > 8) return S.gens.hvdrop.make();
+    return { q: 'A ' + V + ' kV feeder is ' + f(km) + ' km long (R = ' + r + ' Ω/km, X = ' + x + ' Ω/km). It supplies ' + f(P) + ' MW at ' + f(pf) + ' pf lagging at the far end. Estimate the voltage drop, in %.', a: dv, unit: '%',
+      steps: ['R = ' + f(km) + ' × ' + r + ' = ' + f(Rt) + ' Ω; X = ' + f(Xt) + ' Ω', 'Q = P × tan(cos⁻¹ ' + f(pf) + ') = ' + f(Q) + ' Mvar', 'ΔV% ≈ (P R + Q X) ÷ V² × 100 = (' + f(P * Rt) + ' + ' + f(Q * Xt) + ') ÷ ' + V * V + ' × 100 = ' + f(dv) + '%'], p: { V: V, km: km, r: r, x: x, P: P, pf: pf } };
+  });
+})(SPARK);

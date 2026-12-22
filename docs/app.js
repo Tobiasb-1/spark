@@ -575,7 +575,7 @@
   }
 
   /* ---------- router ---------- */
-  var APPVER = '0.7.1';
+  var APPVER = '0.8.0';
   function route() {
     var parts = (location.hash || '#/learn').slice(2).split('/');
     var tab = parts[0] || 'learn';
